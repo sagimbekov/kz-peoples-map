@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бір шаңырақ астында</title>
+<meta name="description" content="An animated full-screen map of the peoples of Kazakhstan. It opens with a title in Kazakh and a population counter, then thousands of coloured dots, one per thousand people, fly onto the map. Pick a people in the bottom row, click a region to zoom into it and read its composition, or drag the time bar to watch dots arrive and leave as the years change. A motion sketch in Kazakh and Russian on a dark stage.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@400;600&display=swap">
+<style>
+/* Layout: one full-screen night stage. The intro sits in the middle, the peoples are a dock at the bottom, the time bar rides above the dock, the map takes the room between the header and the time bar. A single dark look by choice. */
+:root {
+  --bg0: #06303f; --bg1: #031a24; --bg2: #010b11;
+  --ink: #eaf4f7; --ink-2: #8fb0bb;
+  --gold: #ffc93c;
+  --line: rgba(160, 215, 230, .26); --line-strong: rgba(190, 230, 242, .62);
+  --glass: rgba(5, 30, 41, .8);
+  --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Unbounded", "Golos Text", system-ui, sans-serif;
+  --dock: 140px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: radial-gradient(120% 90% at 50% 38%, var(--bg0) 0%, var(--bg1) 46%, var(--bg2) 100%) var(--bg2);
+  color: var(--ink); font: 15px/1.4 var(--font-body); overflow: hidden; -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+.stage { position: fixed; inset: 0; overflow: hidden; }
+#dots, #map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#map { opacity: 0; transition: opacity 1.2s ease; }
+.show-map #map { opacity: 1; }
+#map .land { fill: none; stroke: var(--line-strong); stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+#map .reg { fill: var(--gold); fill-opacity: 0; stroke: var(--line); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: fill-opacity .5s, opacity .5s; pointer-events: all; cursor: pointer; }
+#map .reg:hover { stroke: var(--line-strong); stroke-width: 1.6; }
+#map .draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s ease .2s; }
+.show-map #map .draw { stroke-dashoffset: 0; }
+#map.drawn .draw { stroke-dasharray: none; transition: none; }
+#map .ring { fill: var(--gold); fill-opacity: 0; stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill-opacity .5s, opacity .5s; pointer-events: all; cursor: pointer; }
+#map .homeglow { fill: none; stroke: var(--gold); stroke-opacity: 0; stroke-width: 10; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; transition: stroke-opacity 1.2s ease 2.4s, opacity .5s; }
+.show-map #map .homeglow { stroke-opacity: .2; }
+#map .reg.home, #map .reg.home.zr { stroke: var(--gold); stroke-width: 2.2; }
+#map .reg.home:hover { stroke: #ffe59a; stroke-width: 3.2; }
+#map .reg.home.pulse { animation: homepulse 1.4s ease 3; }
+@keyframes homepulse { 50% { stroke-width: 5; fill-opacity: .26; } }
+#map .zr { stroke: var(--ink); stroke-width: 1.8; }
+#map .hname { fill: var(--gold); font-weight: 600; }
+#map .town { fill: var(--gold); stroke: var(--bg2); vector-effect: non-scaling-stroke; pointer-events: none; }
+.btn.homebtn { border-color: var(--gold); color: var(--gold); }
+#map.zoomed .reg:not(.zr), #map.zoomed .ring:not(.zr) { opacity: .45; }
+#map .cname { fill: var(--ink); stroke: var(--bg2); paint-order: stroke; stroke-linejoin: round; font-weight: 500; font-family: var(--font-body); pointer-events: none; }
+
+/* Intro */
+.intro {
+  position: absolute; left: 0; right: 0; top: 0; bottom: var(--dock);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  gap: 14px; padding: 16px 20px; pointer-events: none;
+  transition: opacity .9s ease, transform .9s ease;
+}
+.intro > * { opacity: 0; transform: translateY(16px); transition: opacity 1s ease, transform 1s ease; margin: 0; }
+.shan { width: clamp(72px, 11vh, 120px); height: auto; }
+.shan * { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.8s ease; }
+.show-title .shan * { stroke-dashoffset: 0; }
+.intro h1 { font: 600 clamp(1.7rem, 5.6vw, 4.6rem)/1.08 var(--font-display); letter-spacing: -.01em; text-wrap: balance; max-width: 16ch; }
+.intro .sub { font-size: clamp(1rem, 1.9vw, 1.45rem); color: var(--ink-2); max-width: 34ch; text-wrap: balance; }
+.count { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 10px; }
+.count .cap { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.count .big { font: 400 clamp(2rem, 6.4vw, 4.6rem)/1.1 var(--font-display); color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.count .src { font-size: 13px; color: var(--ink-2); }
+.show-title .shan, .show-title .intro h1, .show-title .intro .sub, .show-count .count { opacity: 1; transform: none; }
+.show-title .intro h1 { transition-delay: .5s; }
+.show-title .intro .sub { transition-delay: 1.1s; }
+.show-map .intro { opacity: 0; transform: translateY(-44px) scale(.96); }
+
+/* Header of the map scene */
+.head, .tools, .card, .time { opacity: 0; pointer-events: none; transition: opacity .8s ease; }
+.head { position: absolute; left: 18px; top: 14px; max-width: min(430px, calc(100% - 36px)); pointer-events: none; }
+.head .ttl { font: 600 15px/1.2 var(--font-display); margin: 0; color: var(--ink-2); }
+.head .now { margin: 2px 0 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.head .now b { font: 400 26px/1.15 var(--font-display); color: var(--gold); font-variant-numeric: tabular-nums; }
+.head .now span { font-size: 13px; color: var(--ink-2); }
+.head .hint { margin: 4px 0 0; color: var(--ink-2); font-size: 12.5px; max-width: 46ch; }
+.tools { position: absolute; right: 18px; top: 14px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.btn, .seg { border: 1px solid var(--line); background: var(--glass); border-radius: 8px; }
+.btn { padding: 6px 11px; cursor: pointer; font-weight: 500; }
+.btn:hover { border-color: var(--line-strong); }
+.btn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.seg { display: inline-flex; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 6px 10px; cursor: pointer; font-weight: 500; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--gold); color: #1b1400; }
+.show-map .head { opacity: 1; transition-delay: .6s; }
+.show-map .tools, .show-map .time { opacity: 1; pointer-events: auto; transition-delay: .6s; }
+:where(button, input):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Time bar */
+.time {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock) + 4px);
+  width: min(640px, calc(100% - 24px)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 12px; padding: 7px 12px;
+}
+.time .btn { width: 36px; height: 32px; padding: 0; }
+.track { position: relative; padding-bottom: 14px; min-width: 0; }
+.track input { width: 100%; margin: 0; accent-color: var(--gold); display: block; }
+.ticks { position: absolute; left: 8px; right: 8px; bottom: 0; height: 13px; font-size: 10.5px; color: var(--ink-2); pointer-events: none; }
+.ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ticks .fc { color: var(--gold); }
+.when { display: grid; justify-items: end; width: 152px; white-space: nowrap; overflow: hidden; }
+.when b { font: 600 13px var(--font-display); font-variant-numeric: tabular-nums; }
+.when span { font-size: 11.5px; color: var(--ink-2); }
+
+/* Card of the chosen people or region */
+.card {
+  position: absolute; left: 18px; top: 132px; width: min(310px, calc(100% - 36px));
+  max-height: calc(100% - var(--dock) - 200px); overflow-y: auto;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+  backdrop-filter: blur(6px);
+}
+.card.on { opacity: 1; pointer-events: auto; }
+.stage:has(.card.on) .hint { visibility: hidden; }
+.card .hi { font: 400 15px var(--font-display); margin: 0; }
+.card h2 { font: 600 20px/1.15 var(--font-display); margin: 4px 0 8px; overflow-wrap: anywhere; }
+.card .n { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 0; }
+.card .s { color: var(--ink-2); font-size: 13px; margin: 2px 0 12px; }
+.card h3 { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 6px; }
+.card ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.card .top li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; font-size: 13.5px; }
+.card .top li b { font-weight: 500; }
+.card .top li span { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.card .top li i { grid-column: 1 / -1; height: 4px; border-radius: 0 3px 3px 0; min-width: 2px; }
+.card .back { margin-bottom: 10px; padding: 4px 10px; font-size: 13px; }
+.card .comp { gap: 1px; }
+.card .comp button {
+  display: grid; grid-template-columns: 9px minmax(0, 1fr) auto 3.6rem; gap: 8px; align-items: center; width: 100%;
+  border: 0; background: transparent; padding: 3px 4px; border-radius: 6px; cursor: pointer; text-align: left; font-size: 13.5px;
+}
+.card .comp button:hover, .card .comp button[aria-pressed="true"] { background: rgba(255, 255, 255, .08); }
+.card .comp i { width: 9px; height: 9px; border-radius: 50%; }
+.card .comp span { font-variant-numeric: tabular-nums; color: var(--ink-2); text-align: right; white-space: nowrap; }
+.card .comp em { font-style: normal; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.card .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; }
+.card .facts div { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.card .facts b { display: block; font: 600 15px var(--font-display); font-variant-numeric: tabular-nums; }
+.card .facts span { display: block; font-size: 11.5px; line-height: 1.25; color: var(--ink-2); }
+.card .more { width: 100%; margin: 10px 0 0; padding: 5px 10px; font-size: 13px; }
+.card .resth { margin-top: 12px; }
+.card .rest { gap: 1px; }
+.card .rest li { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.6rem; gap: 8px; padding: 2px 4px; font-size: 13px; }
+.card .rest b { font-weight: 400; }
+.card .rest span { font-variant-numeric: tabular-nums; color: var(--ink-2); text-align: right; white-space: nowrap; }
+.card .rest em { font-style: normal; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.card .fine { color: var(--ink-2); font-size: 12px; margin: 10px 0 0; }
+/* Districts of the opened region */
+.side { left: auto; right: 18px; top: 66px; width: 330px; max-height: calc(100% - var(--dock) - 134px); }
+.side h3 { margin-bottom: 2px; }
+.side .dist { gap: 11px; }
+.side .dist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; font-size: 13.5px; }
+.side .dist b { font-weight: 500; overflow-wrap: anywhere; }
+.side .dist span { font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.side .dist .bar { grid-column: 1 / -1; display: flex; gap: 1px; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, .07); }
+.side .dist .bar i { min-width: 1px; }
+.side .dist .bar .sm { background: rgba(255, 255, 255, .28); }
+.side .dist small { grid-column: 1 / -1; font-size: 11.5px; color: var(--ink-2); }
+@media (max-width: 1099px) { .side { display: none; } }
+
+/* Dock of peoples */
+.dock {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 14px 12px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  background: linear-gradient(to top, rgba(1, 11, 17, .94) 60%, rgba(1, 11, 17, 0));
+}
+.chip {
+  display: grid; text-align: left; gap: 0; min-width: 96px; padding: 6px 10px 7px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--glass);
+  opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease, border-color .2s, background .2s;
+}
+.show-count .chip { opacity: 1; transform: none; transition-delay: calc(var(--i) * 60ms), calc(var(--i) * 60ms), 0s, 0s; }
+.show-map .chip { transition-delay: 0s; }
+.chip:hover { border-color: var(--line-strong); }
+.chip[aria-pressed="true"] { border-color: var(--c, var(--gold)); background: rgba(255, 255, 255, .1); }
+.chip .hi { font-size: 11px; color: var(--c, var(--gold)); min-height: 15px; white-space: nowrap; }
+.chip .nm { font-size: 13px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.chip .nm i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--gold)); flex: none; }
+.chip .ct { font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.tip {
+  position: absolute; z-index: 5; pointer-events: none; max-width: 250px; padding: 7px 10px; font-size: 13px;
+  background: rgba(2, 16, 23, .94); border: 1px solid var(--line-strong); border-radius: 8px;
+}
+.tip b { display: block; font-weight: 600; }
+.tip span { display: block; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fail { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); color: var(--ink-2); text-align: center; padding: 0 20px; }
+
+@media (max-width: 760px) {
+  .dock { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding: 16px 12px 10px; scrollbar-width: none; }
+  .chip { flex: 0 0 auto; }
+  .head { left: 12px; top: 10px; max-width: calc(100% - 150px); }
+  .head .hint { display: none; }
+  .head .ttl { font-size: 12px; }
+  .head .now b { font-size: 19px; }
+  .tools { right: 12px; top: 10px; gap: 6px; }
+  .tools .lbl { display: none; }
+  .card { left: 12px; right: 12px; width: auto; top: auto; bottom: calc(var(--dock) + 66px); padding: 10px 12px; max-height: 34%; }
+  .card h2 { font-size: 16px; margin-bottom: 4px; }
+  .card .top, .card h3 { display: none; }
+  .card .s { margin-bottom: 4px; }
+  .when { width: 112px; }
+  .when b { font-size: 10.5px; }
+  .tools { max-width: 170px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro, .intro > *, .chip, #map, #map .draw, .shan * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="dots" aria-hidden="true"></canvas>
+  <svg id="map" role="group"></svg>
+
+  <div class="intro" id="intro">
+    <svg class="shan" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="52" pathLength="1"/>
+      <circle cx="60" cy="60" r="44" pathLength="1"/>
+      <path d="M18 47 Q60 33 102 47" pathLength="1"/>
+      <path d="M16 60 Q60 46 104 60" pathLength="1"/>
+      <path d="M18 73 Q60 59 102 73" pathLength="1"/>
+      <path d="M47 18 Q33 60 47 102" pathLength="1"/>
+      <path d="M60 16 Q46 60 60 104" pathLength="1"/>
+      <path d="M73 18 Q59 60 73 102" pathLength="1"/>
+    </svg>
+    <h1 data-t="title"></h1>
+    <p class="sub" data-t="sub"></p>
+    <div class="count">
+      <span class="cap" data-t="countCap"></span>
+      <span class="big" id="big">0</span>
+      <span class="src" data-t="source"></span>
+    </div>
+  </div>
+
+  <div class="head">
+    <p class="ttl" data-t="title"></p>
+    <p class="now"><b id="nowN"></b><span id="nowL"></span></p>
+    <p class="hint" id="hint"></p>
+  </div>
+  <div class="tools">
+    <div class="seg" id="lang" role="group" aria-label="Тіл">
+      <button type="button" data-lang="kk">ҚАЗ</button>
+      <button type="button" data-lang="ru">РУС</button>
+    </div>
+    <button type="button" class="btn homebtn" id="home"></button>
+    <button type="button" class="btn" id="tour" aria-pressed="false"></button>
+    <button type="button" class="btn" id="replay"></button>
+    <button type="button" class="btn" id="full"></button>
+  </div>
+  <aside class="card" id="card"></aside>
+  <aside class="card side" id="side"></aside>
+
+  <div class="time" id="time">
+    <button type="button" class="btn" id="play" aria-pressed="false">▶</button>
+    <div class="track">
+      <input type="range" id="year" step="0.01">
+      <div class="ticks" id="ticks"></div>
+    </div>
+    <div class="when"><b id="whenY"></b><span id="whenTag"></span></div>
+  </div>
+
+  <div class="dock" id="dock" role="group"></div>
+  <div class="tip" id="tip" hidden></div>
+  <p class="fail" id="fail" hidden></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>window.Highcharts = window.Highcharts || { maps: {} };</script>
+<script src="https://cdn.jsdelivr.net/npm/@highcharts/map-collection@2.3.3/countries/kz/kz-all.js"></script>
+<script src="data.js"></script>
+<script src="regions-2026.js"></script>
+<script src="details-2026.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.KZ_DATA, GROUPS = D.groups, NAT = D.national;
+  var HOME = 'zhe', TOWN = [78.37, 45.02]; // the region this screen is made for, and its centre, Taldykorgan
+  // Regions: the twenty units of today with the Bureau's own figures for the start of 2026 (regions-2026.js).
+  // data.js gives the seventeen older units their names and city points; its 2021 figures are used only as the
+  // country's census key in the timeline.
+  var Y26 = window.KZ_2026, NAT26 = Y26.national;
+  // details-2026.js: every people the Bureau's table names, by region, and each region's districts by people.
+  var MORE = window.KZ_2026_MORE;
+  // The seventeen peoples of data.js under the table's own names, in the order of GROUPS.
+  var TABLE17 = ['Казахи', 'Русские', 'Узбеки', 'Украинцы', 'Уйгуры', 'Немцы', 'Татары', 'Азербайджанцы', 'Корейцы', 'Турки', 'Дунгане',
+    'Белорусы', 'Таджики', 'Курды', 'Поляки', 'Кыргызы', 'Чеченцы'];
+  var REGIONS = (function () {
+    var GEO = { akm: 'kz-11', akt: 'kz-15', alm: 'kz-19', aty: 'kz-23', ekz: 'kz-63', zha: 'kz-31', wkz: 'kz-27', kar: 'kz-35', kos: 'kz-39',
+      kyz: 'kz-43', man: 'kz-47', pav: 'kz-55', nkz: 'kz-59', tur: 'kz-61', ast: 'kz-71', ala: 'kz-75', shy: 'kz-79',
+      zhe: 'kz-33', aba: 'kz-10', uly: 'kz-62' };
+    var NEW = [{ id: 'zhe', ru: 'область Жетісу', ruS: 'Жетісу' }, { id: 'aba', ru: 'область Абай', ruS: 'Абай' }, { id: 'uly', ru: 'область Ұлытау', ruS: 'Ұлытау' }];
+    return D.regions.concat(NEW).map(function (r) {
+      if (!Y26.regions[r.id]) throw new Error('no 2026 figures for ' + r.id);
+      return { id: r.id, geo: GEO[r.id], city: r.city || null, ru: r.ru, ruS: r.ruS, v: Y26.regions[r.id] };
+    });
+  })();
+  var NG = GROUPS.length;
+  var UNIT = 1000; // people per dot for the whole country; a zoomed region picks a finer unit
+  function unitFor(ri) {
+    var pop = REGIONS[ri].v[0] * 1.15, steps = [100, 200, 250, 500];
+    for (var i = 0; i < steps.length; i++) if (pop / steps[i] <= 7000) return steps[i];
+    return 500;
+  }
+
+  /* Time. Each key is a real count of the whole country by people (order of data.js groups).
+     Between keys the figures are interpolated; after the last key they run on at the pace of the last stretch. */
+  // Soviet and national censuses: [year, total, then the 17 named peoples]. Source: the table «Censuses and official
+  // estimate of Kazakhstan» on en.wikipedia.org/wiki/Ethnic_groups_in_Kazakhstan. A 0 is a people the table gives no
+  // figure for that year; those people are inside «others», which is the total minus the named peoples.
+  var HIST = [
+    [1926, 6198469, [3627612, 1275055, 129399, 860201, 62313, 51094, 79758, 12996, 0, 523, 8455, 25584, 7666, 2387, 3762, 10200, 2639]],
+    [1939, 6151102, [2327625, 2458687, 120655, 658319, 35409, 92571, 108127, 0, 96457, 0, 7415, 31614, 11229, 0, 54809, 5033, 0]],
+    [1959, 9309847, [2794966, 3974229, 136570, 762131, 59840, 659751, 191925, 38362, 74019, 9916, 9980, 107463, 8075, 6109, 53102, 6810, 130232]],
+    [1970, 12848573, [4161164, 5449826, 207514, 930158, 120784, 839649, 281849, 56166, 78078, 18397, 17283, 197592, 7166, 12299, 61335, 9612, 34492]],
+    [1979, 14684283, [5289349, 5991205, 263295, 897964, 147943, 900207, 312626, 73345, 91984, 25820, 22491, 181491, 19293, 17692, 61136, 9352, 38256]],
+    [1989, 16464464, [6534616, 6227549, 332017, 896240, 185301, 957518, 327982, 90083, 103315, 49567, 30165, 182601, 25514, 25425, 59956, 13718, 49507]],
+    [1999, 14953126, [7985039, 4479620, 370663, 547052, 210365, 353441, 248954, 78295, 99665, 75900, 36945, 111927, 25657, 32764, 47297, 10925, 31799]],
+    [2009, 16009597, [10096763, 3793764, 456997, 333031, 224713, 178409, 204229, 85292, 100385, 97015, 51944, 66476, 36277, 38325, 34057, 23274, 31431]]
+  ];
+  var KEYS = HIST.map(function (h) {
+    var named = h[2].reduce(function (s, v) { return s + v; }, 0);
+    return { y: h[0], tag: 'census', n: h[2].concat([h[1] - named]) };
+  }).concat([
+    { y: 2021.75, tag: 'census', n: NAT.slice(1) },
+    { y: 2026.0, tag: 'official', n: NAT26.slice(1) }
+  ]);
+  var T_MIN = KEYS[0].y, T_NOW = KEYS[KEYS.length - 1].y, T_MAX = 2030;
+  function natAt(t) {
+    var a, b, out = new Array(NG), last = KEYS.length - 1;
+    if (t <= KEYS[0].y) return KEYS[0].n.slice();
+    if (t >= KEYS[last].y) { a = KEYS[last - 1]; b = KEYS[last]; } else {
+      for (var i = 0; i < last; i++) if (t < KEYS[i + 1].y) { a = KEYS[i]; b = KEYS[i + 1]; break; }
+    }
+    var u = (t - a.y) / (b.y - a.y);
+    for (var g = 0; g < NG; g++) out[g] = Math.max(0, a.n[g] + (b.n[g] - a.n[g]) * u);
+    return out;
+  }
+  var MAXN = (function () {
+    var m = natAt(T_MAX);
+    KEYS.forEach(function (k) { for (var g = 0; g < NG; g++) m[g] = Math.max(m[g], k.n[g]); });
+    return m;
+  })();
+  // Where a people lives: the part of it each region held at the start of 2026, used for every year.
+  // So at T_NOW a region's figures are the Bureau's own; in any other year they are an estimate.
+  function share(g, ri) { return NAT26[g + 1] ? REGIONS[ri].v[g + 1] / NAT26[g + 1] : 0; }
+  function about() { return Math.abs(state.t - T_NOW) < 0.01 ? '' : '≈ '; }
+  function sum(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s; }
+  // What the table says of one region: the peoples it names that live there (the seventeen aside), how many of the
+  // named peoples that is, and the two rows that are not peoples.
+  function tableOf(rid) {
+    var f = MORE.full[rid], last = MORE.names.length - 2, rest = [], present = 0;
+    for (var i = 0; i < last; i++) {
+      if (f[i] > 0) present++;
+      if (f[i] > 0 && TABLE17.indexOf(MORE.names[i]) < 0) rest.push({ name: MORE.names[i], n: f[i] });
+    }
+    rest.sort(function (a, b) { return b.n - a.n; });
+    return { named: last, present: present, rest: rest, unstated: f[last], other: f[last + 1] };
+  }
+
+  var KK = {
+    g: { kaz: 'Қазақтар', rus: 'Орыстар', uzb: 'Өзбектер', ukr: 'Украиндар', uyg: 'Ұйғырлар', ger: 'Немістер', tat: 'Татарлар',
+      aze: 'Әзербайжандар', kor: 'Корейлер', tur: 'Түріктер', dun: 'Дүнгендер', bel: 'Беларустар', taj: 'Тәжіктер', kur: 'Күрдтер',
+      pol: 'Поляктар', kyr: 'Қырғыздар', che: 'Шешендер', oth: 'Басқа этностар' },
+    // The peoples of the table beyond the seventeen. Translated by hand: a native reader should check them.
+    e: { 'Каракалпаки': 'Қарақалпақтар', 'Башкиры': 'Башқұрттар', 'Ингуши': 'Ингуштар', 'Молдаване': 'Молдавандар', 'Армяне': 'Армяндар',
+      'Греки': 'Гректер', 'Мордва': 'Мордвалар', 'Чуваши': 'Чуваштар', 'Удмурты': 'Удмурттар', 'Грузины': 'Грузиндер', 'Болгары': 'Болгарлар',
+      'Литовцы': 'Литвалықтар', 'Лезгины': 'Лезгиндер', 'Марийцы': 'Марилер', 'Цыгане': 'Сығандар', 'Евреи': 'Еврейлер', 'Китайцы': 'Қытайлар',
+      'Туркмены': 'Түрікмендер', 'Балкарцы': 'Балқарлар', 'Осетины': 'Осетиндер', 'Карачаевцы': 'Қарашайлар', 'Аварцы': 'Аварлар',
+      'Афганцы': 'Ауғандар', 'Латышы': 'Латыштар', 'Эстонцы': 'Эстондар', 'Даргинцы': 'Даргиндер', 'Кумыки': 'Құмықтар', 'Румыны': 'Румындар',
+      'Коми-пермяки': 'Коми-пермяктар', 'Народы Индии и Пакистана': 'Үндістан мен Пәкістан халықтары', 'Калмыки': 'Қалмақтар', 'Арабы': 'Арабтар',
+      'Гагаузы': 'Гагауздар', 'Караимы': 'Қарайымдар', 'Буряты': 'Буряттар', 'Ногайцы': 'Ноғайлар', 'Венгры': 'Венгрлер',
+      'Американцы': 'Америкалықтар', 'Чехи': 'Чехтер', 'Финны': 'Финдер', 'Табасараны': 'Табасарандар', 'Татары крымские': 'Қырым татарлары',
+      'Алтайцы': 'Алтайлықтар', 'Удины': 'Удиндер', 'Кабардинцы': 'Кабардиндер', 'Лакцы': 'Лактар', 'Персы': 'Парсылар',
+      'Итальянцы': 'Итальяндықтар', 'Саха(Якуты)': 'Сахалар (якуттар)', 'Хакасы': 'Хакастар', 'Ассирийцы': 'Ассириялықтар',
+      'Монголы': 'Моңғолдар', 'Коми': 'Комилер' },
+    // Districts: only the home region's are translated; the others are shown as the Bureau's table writes them.
+    d: { zhe: { 'Талдыкорган г.а.': 'Талдықорған қ.ә.', 'Текели г.а.': 'Текелі қ.ә.', 'Аксуский район': 'Ақсу ауданы', 'Алакольский район': 'Алакөл ауданы',
+      'Ескельдинский район': 'Ескелді ауданы', 'Кербулакский район': 'Кербұлақ ауданы', 'Коксуский район': 'Көксу ауданы',
+      'Каратальский район': 'Қаратал ауданы', 'Панфиловский район': 'Панфилов ауданы', 'Саркандский район': 'Сарқан ауданы' } },
+    r: { akm: 'Ақмола облысы', akt: 'Ақтөбе облысы', alm: 'Алматы облысы', aty: 'Атырау облысы', ekz: 'Шығыс Қазақстан облысы',
+      zha: 'Жамбыл облысы', wkz: 'Батыс Қазақстан облысы', kar: 'Қарағанды облысы', kos: 'Қостанай облысы', kyz: 'Қызылорда облысы',
+      man: 'Маңғыстау облысы', pav: 'Павлодар облысы', nkz: 'Солтүстік Қазақстан облысы', tur: 'Түркістан облысы',
+      zhe: 'Жетісу облысы', aba: 'Абай облысы', uly: 'Ұлытау облысы',
+      ast: 'Астана қаласы', ala: 'Алматы қаласы', shy: 'Шымкент қаласы' },
+    c: { ast: 'Астана', ala: 'Алматы', shy: 'Шымкент' }
+  };
+  var HELLO = { kaz: 'Сәлем!', rus: 'Привет!', uzb: 'Salom!', ukr: 'Привіт!', uyg: 'Яхшимусиз!', ger: 'Guten Tag!', tat: 'Сәлам!',
+    aze: 'Salam!', kor: '안녕하세요!', tur: 'Merhaba!', dun: 'Ни хо!', bel: 'Вітаю!', taj: 'Салом!', kur: 'Silav!', pol: 'Cześć!',
+    kyr: 'Салам!', che: 'Салам!', oth: '' };
+  // One colour per people. Seventeen hues cannot all be far apart, so a people is also named on its chip and can be lit alone.
+  var COL = { kaz: [79, 195, 220], rus: [236, 241, 245], uzb: [61, 220, 132], ukr: [255, 217, 59], uyg: [255, 90, 95], ger: [255, 154, 60],
+    tat: [179, 136, 255], aze: [255, 95, 210], kor: [255, 179, 199], tur: [182, 242, 58], dun: [217, 160, 102], bel: [143, 184, 255],
+    taj: [25, 181, 165], kur: [244, 165, 138], pol: [201, 139, 176], kyr: [160, 232, 175], che: [125, 140, 255], oth: [150, 172, 182] };
+  var CG = GROUPS.map(function (g) { return COL[g.id]; });
+  var DIM = [127, 167, 179];
+  var MONTHS = { kk: ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'],
+    ru: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'] };
+  var T = {
+    kk: {
+      title: 'Бір шаңырақ астында', sub: 'Қазақстан — жүзден астам этностың ортақ үйі',
+      countCap: 'Қазақстан халқы', source: '2026 жылдың басы · Ұлттық статистика бюросы', unit: 'адам',
+      replay: 'Басынан', tour: 'Автошолу', stop: 'Тоқтату',
+      full: 'Толық экран', unfull: 'Шығу', fullFail: 'Бұл терезеде толық экран ашылмады. Пернетақтадан F11 басыңыз.',
+      homeBtn: 'Жетісу', homeIn: 'Жетісу облысында', town: 'Талдықорған',
+      all: 'Барлық этностар',
+      hint: 'Этносты немесе өңірді таңдаңыз, уақыт жолағымен жылдарды ауыстырыңыз. Өңірлер бойынша деректер — 2026 жылдың басына; басқа жылдарда сол үлестермен бағаланған.',
+      dot: function (u) { return '1 нүкте = ' + nf.format(u) + ' адам'; },
+      share: 'Ел халқындағы үлесі', where: 'Ең көп тұратын өңірлері', pop: 'Халқы', comp: 'Этностық құрамы', back: '← Бүкіл ел',
+      fEthn: 'этнос', fDist: 'аудан мен қала', fDistCity: 'қала ауданы', fShare: 'ел халқынан',
+      moreBtn: 'Барлық этностар ▾', lessBtn: 'Тізімді жасыру ▴', restH: 'Қалған этностар', asOf: '2026 жылдың басы',
+      fine: function (q) { return 'Бюро кестесінде аталған этностар: ' + q.named + '. Осы өңірде тұратыны: ' + q.present + '. Басқа ұлт өкілдері: ' + num(q.other) + ' адам. Ұлтын көрсетпегендер: ' + num(q.unstated) + ' адам.'; },
+      distH: 'Аудандар мен қалалар', distCityH: 'Қала аудандары',
+      census: 'санақ', official: 'ресми дерек', estimate: 'бағалау', forecast: 'болжам',
+      fail: 'Карта жүктелмеді: облыс шекаралары сыртқы кітапханадан алынады, ол қазір қолжетімсіз.'
+    },
+    ru: {
+      title: 'Под одним шаныраком', sub: 'Казахстан — общий дом для более чем ста этносов',
+      countCap: 'Население Казахстана', source: 'на начало 2026 года · Бюро национальной статистики', unit: 'человек',
+      replay: 'Сначала', tour: 'Автопоказ', stop: 'Остановить',
+      full: 'На весь экран', unfull: 'Выйти', fullFail: 'Здесь полный экран не открылся. Нажмите F11 на клавиатуре.',
+      homeBtn: 'Жетісу', homeIn: 'В области Жетісу', town: 'Талдыкорган',
+      all: 'Все народы',
+      hint: 'Выберите народ или область, ползунком времени листайте годы. Цифры по областям — на начало 2026 года; в другие годы это оценка по тем же долям.',
+      dot: function (u) { return '1 точка = ' + nf.format(u) + ' человек'; },
+      share: 'Доля в населении страны', where: 'Где живёт больше всего', pop: 'Население', comp: 'Состав населения', back: '← Вся страна',
+      fEthn: 'этносов', fDist: 'районов и городов', fDistCity: 'районов города', fShare: 'населения страны',
+      moreBtn: 'Все этносы ▾', lessBtn: 'Свернуть список ▴', restH: 'Остальные этносы', asOf: 'на начало 2026 года',
+      fine: function (q) { return 'Этносов, названных в таблице Бюро: ' + q.named + '. Из них живут здесь: ' + q.present + '. Другие национальности: ' + num(q.other) + ' чел. Не указали национальность: ' + num(q.unstated) + ' чел.'; },
+      distH: 'Районы и города', distCityH: 'Районы города',
+      census: 'перепись', official: 'официальные данные', estimate: 'оценка', forecast: 'прогноз',
+      fail: 'Карта не загрузилась: контуры областей берутся из внешней библиотеки, а она сейчас недоступна.'
+    }
+  };
+
+  var state = { lang: 'kk', people: null, region: null, more: false, started: false, intro: false, tour: 0, t: T_NOW, playing: false };
+  var $ = function (id) { return document.getElementById(id); };
+  var t = function () { return T[state.lang]; };
+  var nf = new Intl.NumberFormat('ru-RU');
+  var pf = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+  function num(n) { return nf.format(Math.round(n)); }
+  function pct(x) { var v = x * 100; return (v >= 1 ? v.toFixed(1).replace('.', ',') : pf.format(v)) + ' %'; }
+  function gname(i) { var g = GROUPS[i]; return state.lang === 'kk' ? KK.g[g.id] : g.ru; }
+  function rname(r) { return state.lang === 'kk' ? KK.r[r.id] : r.ru; }
+  function rgb(c) { return 'rgb(' + c.join(',') + ')'; }
+  function ename(ru) { return state.lang === 'kk' && KK.e[ru] || ru; }
+  function dname(rid, ru) { return state.lang === 'kk' && KK.d[rid] && KK.d[rid][ru] || ru; }
+  function regIndex(id) { for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].id === id) return i; return -1; }
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- text, dock, cards, numbers ---------- */
+  function renderText() {
+    document.documentElement.lang = state.lang;
+    document.title = t().title;
+    document.querySelectorAll('[data-t]').forEach(function (n) { n.textContent = t()[n.getAttribute('data-t')]; });
+    document.querySelectorAll('#lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)); });
+    $('tour').innerHTML = (state.tour ? '❚❚ <span class="lbl">' + t().stop : '▶ <span class="lbl">' + t().tour) + '</span>';
+    $('tour').setAttribute('aria-pressed', String(!!state.tour));
+    $('replay').innerHTML = '↻ <span class="lbl">' + t().replay + '</span>';
+    $('home').innerHTML = '★ <span class="lbl">' + t().homeBtn + '</span>';
+    $('full').innerHTML = '⛶ <span class="lbl">' + (document.fullscreenElement ? t().unfull : t().full) + '</span>';
+    $('fail').textContent = t().fail;
+    $('hint').textContent = t().hint;
+  }
+  function renderDock() {
+    var Ng = natAt(state.t);
+    var chip = function (key, hi, name, n, i, c) {
+      var on = key === 'all' ? state.people == null : state.people === Number(key);
+      return '<button type="button" class="chip" data-g="' + key + '" style="--i:' + i + (c ? ';--c:' + rgb(c) : '') + '" aria-pressed="' + on + '">' +
+        '<span class="hi">' + hi + '</span><span class="nm">' + (c ? '<i></i>' : '') + name + '</span><span class="ct" data-n="' + Math.round(n) + '">' + num(n) + '</span></button>';
+    };
+    var html = chip('all', '✦', t().all, sum(Ng), 0, null);
+    GROUPS.forEach(function (g, i) { html += chip(String(i), HELLO[g.id], gname(i), Ng[i], i + 1, CG[i]); });
+    $('dock').innerHTML = html;
+    document.documentElement.style.setProperty('--dock', $('dock').offsetHeight + 'px');
+    spotsAt = 0;
+  }
+  function renderCard() {
+    var card = $('card'), g = state.people, Ng = natAt(state.t);
+    if (state.region != null) {
+      var ri = state.region, r = REGIONS[ri], q = tableOf(r.id), keep = card.scrollTop;
+      var rows = GROUPS.map(function (x, i) { return { g: i, n: Ng[i] * share(i, ri) }; }).sort(function (a, b) { return b.n - a.n; });
+      var total = rows.reduce(function (s, x) { return s + x.n; }, 0);
+      card.innerHTML = '<button type="button" class="btn back" id="back">' + t().back + '</button>' +
+        '<h2>' + rname(r) + '</h2><p class="n">' + about() + num(total) + ' ' + t().unit + '</p><p class="s">' + t().dot(Z ? Z.unit : UNIT) + '</p>' +
+        '<div class="facts"><div><b>' + q.present + (q.other > 0 ? '+' : '') + '</b><span>' + t().fEthn + '</span></div>' +
+        '<div><b>' + MORE.districts[r.id].length + '</b><span>' + (r.city ? t().fDistCity : t().fDist) + '</span></div>' +
+        '<div><b>' + pct(r.v[0] / NAT26[0]) + '</b><span>' + t().fShare + '</span></div></div>' +
+        '<h3>' + t().comp + '</h3><ol class="comp">' + rows.filter(function (x) { return x.n >= 1; }).map(function (x) {
+          return '<li><button type="button" data-g="' + x.g + '" aria-pressed="' + (g === x.g) + '"><i style="background:' + rgb(CG[x.g]) + '"></i>' +
+            '<b>' + gname(x.g) + '</b><span>' + num(x.n) + '</span><em>' + pct(x.n / total) + '</em></button></li>';
+        }).join('') + '</ol>' +
+        '<button type="button" class="btn more" id="more" aria-expanded="' + state.more + '">' + (state.more ? t().lessBtn : t().moreBtn) + '</button>' +
+        (state.more ? '<h3 class="resth">' + t().restH + ' · ' + t().asOf + '</h3><ol class="rest">' + q.rest.map(function (x) {
+          return '<li><b>' + ename(x.name) + '</b><span>' + num(x.n) + '</span><em>' + pct(x.n / r.v[0]) + '</em></li>';
+        }).join('') + '</ol>' : '') +
+        '<p class="fine">' + t().fine(q) + '</p>';
+      card.classList.add('on'); card.scrollTop = keep;
+      renderSide();
+      return;
+    }
+    renderSide();
+    if (g == null) { card.classList.remove('on'); return; }
+    var top = REGIONS.map(function (r, i) { return { r: r, n: Ng[g] * share(g, i) }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3);
+    card.innerHTML = '<p class="hi" style="color:' + rgb(CG[g]) + '">' + HELLO[GROUPS[g].id] + '</p><h2>' + gname(g) + '</h2>' +
+      '<p class="n">' + num(Ng[g]) + ' ' + t().unit + '</p>' +
+      '<p class="s">' + t().share + ': ' + pct(Ng[g] / sum(Ng)) + '<br>' + t().homeIn + ': ' + about() + num(Ng[g] * share(g, regIndex(HOME))) + '</p>' +
+      '<h3>' + t().where + '</h3><ol class="top">' + top.map(function (x) {
+        return '<li><b>' + rname(x.r) + '</b><span>' + about() + num(x.n) + '</span><i style="background:' + rgb(CG[g]) + ';width:' + (top[0].n ? x.n / top[0].n * 100 : 0).toFixed(1) + '%"></i></li>';
+      }).join('') + '</ol>';
+    card.classList.add('on');
+  }
+  function whenText(tt) {
+    var y = Math.floor(tt + 1e-6), tag = tt > T_NOW + 0.02 ? 'forecast' : 'estimate';
+    KEYS.forEach(function (k) { if (Math.abs(k.y - tt) < 0.07) tag = k.tag; });
+    var label = String(tt < 2021.5 ? Math.round(tt) : y);
+    if (tt >= 2021.5) label = MONTHS[state.lang][Math.min(11, Math.floor((tt - y) * 12 + 1e-6))] + ' ' + y;
+    return [label, t()[tag]];
+  }
+  // The districts of the opened region, as the Bureau counts them at the start of 2026. With a people chosen the
+  // list says where in the region that people lives; without one, who lives in each district.
+  var sideKey = '';
+  function renderSide() {
+    var side = $('side'), ri = state.region, g = state.people;
+    if (ri == null) { side.classList.remove('on'); sideKey = ''; return; }
+    var key = ri + '|' + state.lang + '|' + g;
+    if (key === sideKey) return;
+    sideKey = key;
+    var r = REGIONS[ri], list = MORE.districts[r.id].slice(), head = r.city ? t().distCityH : t().distH, html;
+    if (g == null) {
+      list.sort(function (a, b) { return b[1] - a[1]; });
+      html = list.map(function (d) {
+        var parts = GROUPS.map(function (x, i) { return { g: i, n: d[i + 2] }; }).sort(function (a, b) { return b.n - a.n; });
+        var shown = parts.filter(function (x) { return x.n / d[1] >= 0.01; }), small = d[1] - shown.reduce(function (s, x) { return s + x.n; }, 0);
+        return '<li><b>' + dname(r.id, d[0]) + '</b><span>' + num(d[1]) + '</span><div class="bar">' + shown.map(function (x) {
+          return '<i style="flex:' + x.n + ' 0 0;background:' + rgb(CG[x.g]) + '"></i>';
+        }).join('') + (small > 0 ? '<i class="sm" style="flex:' + small + ' 0 0"></i>' : '') + '</div><small>' + parts.slice(0, 3).filter(function (x) { return x.n > 0; }).map(function (x) {
+          return gname(x.g) + ' ' + pct(x.n / d[1]);
+        }).join(' · ') + '</small></li>';
+      }).join('');
+    } else {
+      list.sort(function (a, b) { return b[g + 2] - a[g + 2]; });
+      var max = Math.max(1, list[0][g + 2]);
+      head = gname(g) + ' · ' + head;
+      html = list.map(function (d) {
+        var n = d[g + 2];
+        return '<li><b>' + dname(r.id, d[0]) + '</b><span>' + num(n) + '</span><div class="bar"><i style="flex:0 0 ' + (n / max * 100).toFixed(1) + '%;background:' + rgb(CG[g]) + '"></i></div>' +
+          '<small>' + pct(d[1] ? n / d[1] : 0) + ' · ' + num(d[1]) + ' ' + t().unit + '</small></li>';
+      }).join('');
+    }
+    side.innerHTML = '<h3>' + head + '</h3><p class="s">' + t().asOf + '</p><ol class="dist">' + html + '</ol>';
+    side.scrollTop = 0; side.classList.add('on');
+  }
+  var cardAt = 0;
+  function refreshNumbers(now) {
+    var Ng = natAt(state.t), total = sum(Ng), w = whenText(state.t);
+    $('nowN').textContent = num(total);
+    $('nowL').textContent = w[0] + ' · ' + w[1] + ' · ' + t().dot(Z ? Z.unit : UNIT);
+    $('whenY').textContent = w[0]; $('whenTag').textContent = w[1];
+    document.querySelectorAll('#dock .ct').forEach(function (el, i) { el.textContent = num(i === 0 ? total : Ng[i - 1]); });
+    if (document.activeElement !== $('year')) $('year').value = state.t;
+    if (now - cardAt > 300) { cardAt = now; if ($('card').classList.contains('on') && !$('card').matches(':hover')) renderCard(); }
+  }
+  function renderTicks() {
+    var el = $('ticks'), w = el.offsetWidth || 400, lastX = -99, html = '';
+    lastX = 1e9;
+    for (var i = KEYS.length - 1; i >= 0; i--) {
+      var x = (KEYS[i].y - T_MIN) / (T_MAX - T_MIN) * w;
+      if (lastX - x < 36) continue;
+      lastX = x;
+      html += '<span' + (i === KEYS.length - 1 ? ' class="fc"' : '') + ' style="left:' + (x / w * 100).toFixed(2) + '%">' + Math.floor(KEYS[i].y) + '</span>';
+    }
+    el.innerHTML = html;
+  }
+  function tick(el, to, ms, delay) {
+    if (reduced) { el.textContent = num(to); return; }
+    el.textContent = '0';
+    var start = performance.now() + delay;
+    (function step(now) {
+      var u = Math.min(1, Math.max(0, (now - start) / ms));
+      el.textContent = num(to * (1 - Math.pow(1 - u, 4)));
+      if (u < 1 && !state.started) requestAnimationFrame(step);
+    })(performance.now());
+  }
+
+  /* ---------- map, dots ---------- */
+  // Outlines: the twenty regions of today. The file keeps rings the other way round than d3 reads them, so they are turned.
+  function rewind(fc) {
+    var fix = function (rings) {
+      return rings.map(function (ring, i) {
+        var big = d3.geoArea({ type: 'Polygon', coordinates: [ring] }) > 2 * Math.PI;
+        return (i === 0 ? big : !big) ? ring.slice().reverse() : ring;
+      });
+    };
+    return { type: 'FeatureCollection', features: fc.features.map(function (f) {
+      var g = f.geometry, c = g.type === 'Polygon' ? fix(g.coordinates) : g.coordinates.map(fix);
+      return { type: 'Feature', id: f.properties['hc-key'], properties: {}, geometry: { type: g.type, coordinates: c } };
+    }) };
+  }
+  var FC = null, OUTER = null;
+  try {
+    var raw = window.Highcharts && window.Highcharts.maps && window.Highcharts.maps['countries/kz/kz-all'];
+    if (window.d3 && raw && raw.features) FC = rewind(raw);
+  } catch (e) { FC = null; }
+  try {
+    if (FC && window.topojson && window.topojson.topology) {
+      var tp = window.topojson.topology({ kz: FC });
+      OUTER = window.topojson.mesh(tp, tp.objects.kz, function (a, b) { return a === b; });
+    }
+  } catch (e) { OUTER = null; }
+  var canvas = $('dots'), ctx = canvas.getContext('2d');
+  var hit = document.createElement('canvas').getContext('2d');
+  var W = 0, H = 0, dpr = 1, scaleK = 1, cx0 = 0, cy0 = 0;
+  var A = null, Z = null, zAlpha = 0, aMul = 1;
+  var samplers = [], bounds = [];
+  var view = { k: 1, x: 0, y: 0 }, vt = { k: 1, x: 0, y: 0 }, viewDirty = true;
+  var cur = GROUPS.map(function () { return { c: DIM.slice(), a: 0, s: 1.4 }; });
+  var spots = [], spotsAt = 0, popups = [], numbersDirty = true, numbersAt = 0;
+  var projection, path;
+
+  function mulberry(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var q = Math.imul(a ^ a >>> 15, 1 | a);
+      q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q;
+      return ((q ^ q >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  // A pool of dots. A dot of a people exists while the people's national number is above the dot's threshold,
+  // so moving through time makes dots arrive and leave.
+  function makePool(regs, unit, seed) {
+    var rng = mulberry(seed), X = [], Y = [], G = [], R = [], TH = [];
+    regs.forEach(function (ri) {
+      var sample = samplers[ri];
+      if (!sample) return;
+      for (var g = 0; g < NG; g++) {
+        var sh = share(g, ri);
+        if (!sh) continue;
+        var u = rng();
+        for (var i = 0; ; i++) {
+          var th = (i + u) * unit / sh;
+          if (th >= MAXN[g]) break;
+          var p = sample(rng);
+          X.push(p[0]); Y.push(p[1]); G.push(g); R.push(ri); TH.push(th);
+        }
+      }
+    });
+    var n = X.length, P = {
+      n: n, unit: unit, x: Float32Array.from(X), y: Float32Array.from(Y), g: Uint8Array.from(G), r: Uint8Array.from(R),
+      thr: Float64Array.from(TH), alive: new Uint8Array(n), ev: new Float64Array(n).fill(-1e9), ad: new Float32Array(n),
+      sx: new Float32Array(n), sy: new Float32Array(n), ph: new Float32Array(n), bend: new Float32Array(n),
+      idx: GROUPS.map(function () { return []; }), instant: false, region: -1
+    };
+    for (var i2 = 0; i2 < n; i2++) { P.idx[P.g[i2]].push(i2); P.ph[i2] = rng() * 6.2832; P.bend[i2] = (rng() - 0.5) * 160; }
+    return P;
+  }
+  function build() {
+    W = window.innerWidth; H = window.innerHeight;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    scaleK = W < 760 ? 0.72 : Math.min(1.25, Math.max(0.9, W / 1400));
+    A = null; Z = null; state.region = null;
+    view = { k: 1, x: 0, y: 0 }; vt = { k: 1, x: 0, y: 0 }; viewDirty = true;
+    if (!FC) { $('fail').hidden = false; return; }
+    var dockH = $('dock').offsetHeight;
+    var top = W < 760 ? 76 : 112;
+    var bottom = Math.max(top + 120, H - dockH - 72);
+    projection = d3.geoConicEqualArea().parallels([43, 53]).rotate([-67, 0]).fitExtent([[14, top], [W - 14, bottom]], FC);
+    path = d3.geoPath(projection);
+    cx0 = W / 2; cy0 = (top + bottom) / 2;
+
+    var svg = d3.select('#map').attr('viewBox', '0 0 ' + W + ' ' + H).classed('zoomed', false);
+    svg.selectAll('*').remove();
+    var world = svg.append('g').attr('id', 'world');
+    var byGeo = {};
+    FC.features.forEach(function (f) { byGeo[f.id] = f; });
+    samplers = []; bounds = [];
+    REGIONS.forEach(function (r, ri) {
+      if (r.city || !byGeo[r.geo]) return;
+      var f = byGeo[r.geo], d = path(f);
+      world.append('path').attr('class', 'reg draw').attr('pathLength', 1).attr('d', d).attr('data-id', r.id);
+      var b = path.bounds(f), p2 = new Path2D(d), cen = path.centroid(f);
+      bounds[ri] = b;
+      samplers[ri] = function (rng) {
+        for (var k = 0; k < 80; k++) {
+          var x = b[0][0] + rng() * (b[1][0] - b[0][0]), y = b[0][1] + rng() * (b[1][1] - b[0][1]);
+          if (hit.isPointInPath(p2, x, y, 'evenodd')) return [x, y];
+        }
+        return cen;
+      };
+    });
+    if (OUTER) world.append('path').attr('class', 'land draw').attr('pathLength', 1).attr('d', path(OUTER));
+    // The home region: a gold outline on top of the others, its name, and its centre.
+    var hi = regIndex(HOME), hp = world.select('.reg[data-id="' + HOME + '"]');
+    if (!hp.empty() && bounds[hi]) {
+      hp.classed('home', true).raise();
+      world.insert('path', '.reg.home').attr('class', 'homeglow').attr('d', hp.attr('d'));
+      var hc = path.centroid(byGeo[REGIONS[hi].geo]), tk = projection(TOWN);
+      world.append('circle').attr('class', 'town').attr('cx', tk[0]).attr('cy', tk[1]).attr('r', 3.4);
+      world.append('text').attr('class', 'cname hname').attr('text-anchor', 'middle').attr('x', hc[0]).attr('y', hc[1] - 12).attr('data-home', '1');
+      world.append('text').attr('class', 'cname').attr('x', tk[0] + 7).attr('y', tk[1] + 4).attr('data-town', '1');
+    }
+    REGIONS.forEach(function (r, ri) {
+      if (!r.city) return;
+      var c = projection(r.city);
+      var R = Math.max(7, 1.05 * Math.sqrt(r.v[0] / UNIT) * (W / 1400));
+      world.append('circle').attr('class', 'ring').attr('cx', c[0]).attr('cy', c[1]).attr('r', R + 3).attr('data-id', r.id);
+      world.append('text').attr('class', 'cname').attr('x', c[0] + R + 8).attr('y', c[1] + 4).attr('data-city', r.id);
+      bounds[ri] = [[c[0] - R - 8, c[1] - R - 8], [c[0] + R + 8, c[1] + R + 8]];
+      samplers[ri] = function (rng) {
+        var a = rng() * 6.2832, q = R * Math.pow(rng(), 0.7);
+        return [c[0] + Math.cos(a) * q, c[1] + Math.sin(a) * q * 0.85];
+      };
+    });
+    A = makePool(REGIONS.map(function (r, i) { return i; }), UNIT, 20210901);
+    paintMapText(); paintRegions();
+
+    svg.selectAll('.reg, .ring')
+      .on('pointermove', function (ev) { if (ev.pointerType === 'mouse') showTip(this.getAttribute('data-id'), ev); })
+      .on('pointerleave', function () { $('tip').hidden = true; })
+      .on('click', function (ev) { ev.stopPropagation(); stopTour(); zoomTo(regIndex(this.getAttribute('data-id'))); });
+    svg.on('click', function () { if (state.region != null) zoomTo(null); });
+  }
+  function paintMapText() {
+    document.querySelectorAll('#map [data-city]').forEach(function (n) {
+      var id = n.getAttribute('data-city');
+      n.textContent = state.lang === 'kk' ? KK.c[id] : REGIONS[regIndex(id)].ruS;
+    });
+    var hn = document.querySelector('#map [data-home]'), tn = document.querySelector('#map [data-town]');
+    if (hn) hn.textContent = rname(REGIONS[regIndex(HOME)]);
+    if (tn) tn.textContent = t().town;
+  }
+  function paintRegions() {
+    var g = state.people, max = 1;
+    if (g != null) max = REGIONS.reduce(function (m, r) { return Math.max(m, r.v[g + 1]); }, 1);
+    document.querySelectorAll('#map .reg, #map .ring').forEach(function (n) {
+      var ri = regIndex(n.getAttribute('data-id')), r = REGIONS[ri];
+      var home = r.id === HOME && state.region !== ri; // the home region keeps a light gold tint until it is opened
+      n.style.fill = g == null ? '' : rgb(CG[g]);
+      n.style.fillOpacity = g == null ? (home ? 0.1 : 0) : (0.28 * r.v[g + 1] / max).toFixed(3);
+      n.classList.toggle('zr', state.region === ri);
+    });
+    var glow = document.querySelector('#map .homeglow');
+    if (glow) glow.style.opacity = state.region != null && state.region !== regIndex(HOME) ? 0.35 : 1;
+    $('map').classList.toggle('zoomed', state.region != null);
+  }
+  function showTip(id, ev) {
+    var ri = regIndex(id), r = REGIONS[ri], tip = $('tip'), g = state.people, Ng = natAt(state.t), total = 0;
+    for (var i = 0; i < NG; i++) total += Ng[i] * share(i, ri);
+    tip.innerHTML = '<b>' + rname(r) + '</b>' + (g == null
+      ? '<span>' + t().pop + ': ' + about() + num(total) + '</span>'
+      : '<span>' + gname(g) + ': ' + about() + num(Ng[g] * share(g, ri)) + ' · ' + pct(Ng[g] * share(g, ri) / total) + '</span>');
+    tip.hidden = false;
+    var x = ev.clientX + 14, y = ev.clientY + 14;
+    if (x + tip.offsetWidth > W - 8) x = ev.clientX - tip.offsetWidth - 10;
+    if (y + tip.offsetHeight > H - 8) y = ev.clientY - tip.offsetHeight - 10;
+    tip.style.left = Math.max(4, x) + 'px'; tip.style.top = Math.max(4, y) + 'px';
+  }
+  function zoomTo(ri) {
+    if (ri == null || ri < 0 || ri === state.region || !bounds[ri]) {
+      state.region = null; Z = null; vt = { k: 1, x: 0, y: 0 };
+    } else {
+      state.region = ri;
+      var b = bounds[ri], wide = W >= 900;
+      var left = wide ? 350 : 16, right = W >= 1100 ? W - 370 : W - 16, top = W < 760 ? 80 : 110, bottom = H - $('dock').offsetHeight - (W < 760 ? 190 : 76);
+      var bw = b[1][0] - b[0][0], bh = b[1][1] - b[0][1];
+      var k = Math.min(10, Math.max(1.2, Math.min((right - left) / bw, (bottom - top) / bh) * 0.88));
+      vt = { k: k, x: (left + right) / 2 - k * (b[0][0] + b[1][0]) / 2, y: (top + bottom) / 2 - k * (b[0][1] + b[1][1]) / 2 };
+      Z = makePool([ri], unitFor(ri), 977 + ri);
+      Z.instant = true; Z.region = ri; zAlpha = 0;
+    }
+    $('tip').hidden = true;
+    renderCard(); paintRegions(); numbersDirty = true;
+  }
+  function stepView() {
+    var dk = vt.k - view.k, dx = vt.x - view.x, dy = vt.y - view.y;
+    if (Math.abs(dk) > 0.0005 || Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05) {
+      var f = reduced ? 1 : 0.13;
+      view.k += dk * f; view.x += dx * f; view.y += dy * f; viewDirty = true;
+    } else if (dk || dx || dy) { view.k = vt.k; view.x = vt.x; view.y = vt.y; viewDirty = true; }
+    if (!viewDirty) return;
+    viewDirty = false;
+    var world = $('world');
+    if (world) world.setAttribute('transform', 'translate(' + view.x.toFixed(2) + ',' + view.y.toFixed(2) + ') scale(' + view.k.toFixed(4) + ')');
+    document.querySelectorAll('#map .cname').forEach(function (n) {
+      n.style.fontSize = (11.5 / view.k).toFixed(2) + 'px'; n.style.strokeWidth = (3 / view.k).toFixed(2) + 'px';
+    });
+    var town = document.querySelector('#map .town');
+    if (town) town.setAttribute('r', (3.4 / view.k).toFixed(2));
+  }
+
+  function target(g) {
+    var sel = state.people, n = A ? A.idx[g].length : 0, zoom = state.region != null ? 1.12 : 1;
+    if (sel == null) {
+      if (g === 0) return { c: CG[g], a: 0.55, s: 1.5 * zoom };
+      if (g === 1 || g === NG - 1) return { c: CG[g], a: 0.6, s: 1.5 * zoom };
+      return { c: CG[g], a: 0.95, s: 2.1 * zoom };
+    }
+    if (g === sel) return { c: CG[g], a: 1, s: (n > 5000 ? 1.9 : n > 1200 ? 2.5 : 3.2) * zoom };
+    return { c: DIM, a: 0.13, s: 1.3 };
+  }
+  function readSpots(now) {
+    spotsAt = now;
+    document.querySelectorAll('#dock .chip').forEach(function (b) {
+      if (b.dataset.g === 'all') return;
+      var q = b.getBoundingClientRect();
+      spots[Number(b.dataset.g)] = { x: Math.min(W, Math.max(0, q.left + q.width / 2)), y: q.top + q.height / 2, top: q.top, w: q.width };
+    });
+  }
+  function popup(g, sign) {
+    if (popups.length >= 12) return;
+    var s = spots[g];
+    if (!s) return;
+    popups.push({ x: s.x + (Math.random() - 0.5) * s.w * 0.5, y: s.top - 4, txt: sign + '1 000', c: CG[g], t0: performance.now() });
+  }
+  function update(P, now, Ng, primary) {
+    var born = 0;
+    for (var g = 0; g < NG; g++) {
+      var n = Ng[g], list = P.idx[g], s = spots[g] || { x: W / 2, y: H - 40, w: 80 };
+      for (var m = 0; m < list.length; m++) {
+        var i = list[m], want = P.thr[i] < n ? 1 : 0;
+        if (want === P.alive[i]) continue;
+        P.alive[i] = want;
+        if (P.instant) { P.ev[i] = -1e9; continue; }
+        var rnd = P.ph[i] / 6.2832;
+        if (want) {
+          P.sx[i] = (s.x + (rnd - 0.5) * s.w * 0.7 - view.x) / view.k;
+          P.sy[i] = (s.y + (((rnd * 7.3) % 1) - 0.5) * 16 - view.y) / view.k;
+          if (state.intro) { P.ev[i] = now + Math.min(g, 17) * 70 + rnd * 1100; P.ad[i] = 1500 + ((rnd * 5.7) % 1) * 1100; }
+          else { P.ev[i] = now + ((rnd * 3.1) % 1) * 180; P.ad[i] = 950; if (primary && born++ < 2) popup(g, '+'); }
+        } else {
+          P.ev[i] = now;
+          if (primary && born++ < 2) popup(g, '−');
+        }
+      }
+    }
+    P.instant = false;
+  }
+  function draw(P, now, mul, skip) {
+    var k = view.k, sel = state.people, order = [];
+    for (var g = 0; g < NG; g++) if (g !== sel) order.push(g);
+    if (sel != null) order.push(sel);
+    for (var o = 0; o < order.length; o++) {
+      g = order[o];
+      var st = cur[g], a = st.a * mul;
+      if (a < 0.01) continue;
+      var list = P.idx[g], half = st.s * scaleK / 2 / k, small = half * k < 0.95;
+      var halo = g === sel && list.length <= 9000 ? [] : null;
+      ctx.fillStyle = 'rgba(' + Math.round(st.c[0]) + ',' + Math.round(st.c[1]) + ',' + Math.round(st.c[2]) + ',' + a.toFixed(3) + ')';
+      ctx.beginPath();
+      for (var m = 0; m < list.length; m++) {
+        var i = list[m];
+        if (P.r[i] === skip) continue;
+        var age = now - P.ev[i], x, y, r = half;
+        if (P.alive[i]) {
+          if (age < 0) continue;
+          var d = P.ad[i];
+          if (age < d) {
+            var u = age / d, e = 1 - Math.pow(1 - u, 3), w = Math.sin(Math.PI * u), b = P.bend[i] / k;
+            x = P.sx[i] + (P.x[i] - P.sx[i]) * e + b * w;
+            y = P.sy[i] + (P.y[i] - P.sy[i]) * e - Math.abs(b) * 0.4 * w;
+          } else {
+            x = P.x[i] + Math.sin(now * 0.0007 + P.ph[i]) * 0.6 / k;
+            y = P.y[i] + Math.cos(now * 0.0006 + P.ph[i] * 1.7) * 0.6 / k;
+            if (age < d + 420) r = half * (1 + 1.5 * (1 - (age - d) / 420));
+            else if (small) { ctx.rect(x - half, y - half, half * 2, half * 2); continue; }
+            if (halo) halo.push(x, y);
+          }
+        } else {
+          if (age > 800 || age < 0) continue;
+          var v = age / 800, ox = P.x[i] - cx0, oy = P.y[i] - cy0, len = Math.sqrt(ox * ox + oy * oy) || 1;
+          x = P.x[i] + ox / len * v * 70 / k; y = P.y[i] + oy / len * v * 70 / k - v * v * 30 / k; r = half * (1 - v) * 1.4;
+        }
+        ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832);
+      }
+      ctx.fill();
+      if (halo && halo.length) {
+        ctx.fillStyle = 'rgba(' + Math.round(st.c[0]) + ',' + Math.round(st.c[1]) + ',' + Math.round(st.c[2]) + ',' + (0.1 * a).toFixed(3) + ')';
+        ctx.beginPath();
+        var hr = half * 3.8;
+        for (var h = 0; h < halo.length; h += 2) { ctx.moveTo(halo[h] + hr, halo[h + 1]); ctx.arc(halo[h], halo[h + 1], hr, 0, 6.2832); }
+        ctx.fill();
+      }
+    }
+  }
+  function drawPopups(now) {
+    if (!popups.length) return;
+    ctx.font = '600 12px "Golos Text", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    popups = popups.filter(function (p) { return now - p.t0 < 1300; });
+    popups.forEach(function (p) {
+      var u = (now - p.t0) / 1300;
+      ctx.fillStyle = 'rgba(' + p.c.join(',') + ',' + (1 - u * u).toFixed(3) + ')';
+      ctx.fillText(p.txt, p.x, p.y - u * 26);
+    });
+  }
+  var last = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (document.hidden) return;
+    if (state.playing) advance(dt);
+    stepView();
+    if (!state.started || !A) return;
+    if (now - spotsAt > 500) readSpots(now);
+    var Ng = natAt(state.t);
+    update(A, now, Ng, !state.intro);
+    if (Z) update(Z, now, Ng, false);
+    state.intro = false;
+    for (var g = 0; g < NG; g++) {
+      var st = cur[g], q = target(g);
+      st.a += (q.a - st.a) * 0.12; st.s += (q.s - st.s) * 0.12;
+      for (var c = 0; c < 3; c++) st.c[c] += (q.c[c] - st.c[c]) * 0.12;
+    }
+    aMul += ((Z ? 0.3 : 1) - aMul) * 0.12; zAlpha += (1 - zAlpha) * 0.08;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * view.x, dpr * view.y);
+    ctx.globalCompositeOperation = 'lighter';
+    draw(A, now, aMul, Z ? Z.region : -1);
+    if (Z) draw(Z, now, zAlpha, -1);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    drawPopups(now);
+    if (numbersDirty && now - numbersAt > 110) { numbersDirty = false; numbersAt = now; refreshNumbers(now); }
+  }
+
+  /* ---------- time ---------- */
+  function advance(dt) {
+    var rate = state.t < 2021.75 ? 4 : state.t < T_NOW ? 0.9 : 0.06;
+    state.t = Math.min(T_MAX, state.t + rate * dt);
+    if (state.t >= T_MAX) setPlaying(false);
+    numbersDirty = true;
+  }
+  function setPlaying(on) {
+    state.playing = on;
+    $('play').textContent = on ? '❚❚' : '▶';
+    $('play').setAttribute('aria-pressed', String(on));
+  }
+
+  /* ---------- scenes ---------- */
+  var timers = [];
+  function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function showCount() {
+    document.body.classList.add('show-count');
+    var Ng = natAt(T_NOW);
+    tick($('big'), sum(Ng), 2400, 0);
+    document.querySelectorAll('#dock .ct').forEach(function (el, i) { tick(el, Number(el.dataset.n), 1200, 300 + i * 60); });
+  }
+  function launch(instant) {
+    state.started = true; state.intro = !instant;
+    if (A) { A.alive.fill(0); A.ev.fill(-1e9); A.instant = !!instant; }
+    cur.forEach(function (st, g) { var q = target(g); st.c = q.c.slice(); st.a = q.a; st.s = q.s; });
+    numbersDirty = true;
+  }
+  function showMap(instant) {
+    document.body.classList.add('show-title', 'show-count', 'show-map');
+    $('big').textContent = num(sum(natAt(T_NOW)));
+    if (instant) { launch(true); $('map').classList.add('drawn'); }
+    else {
+      later(500, function () { launch(false); });
+      later(3400, function () { $('map').classList.add('drawn'); });
+      later(5600, function () { var h = document.querySelector('#map .home'); if (h) { h.classList.remove('pulse'); void h.getBoundingClientRect(); h.classList.add('pulse'); } });
+    }
+  }
+  function play() {
+    clearTimers(); stopTour(); setPlaying(false);
+    state.started = false; state.people = null; state.t = T_NOW;
+    zoomTo(null);
+    view = { k: 1, x: 0, y: 0 }; viewDirty = true;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    document.body.classList.remove('show-title', 'show-count', 'show-map');
+    $('map').classList.remove('drawn');
+    renderDock(); renderCard(); paintRegions(); refreshNumbers(0);
+    if (reduced) { showMap(true); return; }
+    later(120, function () { document.body.classList.add('show-title'); });
+    later(3300, showCount);
+    later(8400, function () { showMap(false); });
+  }
+  function skip() { clearTimers(); showMap(!state.started); }
+
+  function select(g) {
+    state.people = g;
+    document.querySelectorAll('#dock .chip').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.g === (g == null ? 'all' : String(g))));
+    });
+    renderCard(); paintRegions();
+  }
+  function stopTour() {
+    if (state.tour) { clearInterval(state.tour); state.tour = 0; renderText(); }
+  }
+  function startTour() {
+    var seq = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 0, 1], at = 0;
+    select(seq[0]);
+    state.tour = setInterval(function () {
+      at = (at + 1) % seq.length;
+      select(seq[at]);
+      var b = document.querySelector('#dock .chip[data-g="' + seq[at] + '"]');
+      if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    }, 3600);
+    renderText();
+  }
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button');
+    if (!b) return;
+    if (b.dataset.g != null) {
+      stopTour();
+      if (!document.body.classList.contains('show-map')) skip();
+      var g = b.dataset.g === 'all' ? null : Number(b.dataset.g);
+      select(g === state.people ? null : g);
+    } else if (b.dataset.lang) {
+      state.lang = b.dataset.lang;
+      renderText(); renderDock(); renderCard(); paintMapText(); renderTicks(); numbersDirty = true;
+    } else if (b.id === 'replay') play();
+    else if (b.id === 'back') zoomTo(null);
+    else if (b.id === 'more') { state.more = !state.more; renderCard(); }
+    else if (b.id === 'home') { stopTour(); if (state.region !== regIndex(HOME)) zoomTo(regIndex(HOME)); else zoomTo(null); }
+    else if (b.id === 'full') {
+      var root = document.documentElement, failed = function () { note(t().fullFail, b); };
+      if (document.fullscreenElement) { if (document.exitFullscreen) document.exitFullscreen(); }
+      else if (root.requestFullscreen) { try { var pr = root.requestFullscreen(); if (pr && pr.catch) pr.catch(failed); } catch (e) { failed(); } }
+      else failed();
+    }
+    else if (b.id === 'tour') { if (state.tour) stopTour(); else startTour(); }
+    else if (b.id === 'play') {
+      if (!state.playing && state.t >= T_MAX - 0.01) state.t = T_MIN;
+      setPlaying(!state.playing);
+    }
+  });
+  document.addEventListener('fullscreenchange', renderText);
+  var noteT = 0;
+  function note(text, near) {
+    var tip = $('tip'), q = near.getBoundingClientRect();
+    tip.textContent = text; tip.hidden = false;
+    tip.style.left = Math.max(8, Math.min(W - tip.offsetWidth - 8, q.right - tip.offsetWidth)) + 'px';
+    tip.style.top = (q.bottom + 8) + 'px';
+    clearTimeout(noteT); noteT = setTimeout(function () { tip.hidden = true; }, 5000);
+  }
+  $('year').addEventListener('input', function () { setPlaying(false); state.t = Number(this.value); numbersDirty = true; });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && state.region != null) zoomTo(null); });
+
+  var resizeT = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function () {
+      if (window.innerWidth === W && window.innerHeight === H) return;
+      document.documentElement.style.setProperty('--dock', $('dock').offsetHeight + 'px');
+      var was = state.started;
+      build(); renderCard(); renderTicks();
+      if (was) { launch(true); $('map').classList.add('drawn'); }
+    }, 150);
+  });
+
+  $('year').min = T_MIN; $('year').max = T_MAX; $('year').value = state.t;
+  renderText();
+  renderDock();
+  build();
+  renderTicks();
+  requestAnimationFrame(frame);
+  play();
+})();
+</script>
+</body>
+</html>
