@@ -233,9 +233,6 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
   .when b { font-size: 10.5px; }
   .tools { max-width: 170px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .intro, .intro > *, .chip, #map, #map .draw, .shan * { transition: none !important; }
-}
 </style>
 </head>
 <body>
@@ -504,7 +501,6 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
   function ename(ru) { return state.lang === 'kk' && KK.e[ru] || ru; }
   function dname(rid, ru) { return state.lang === 'kk' && KK.d[rid] && KK.d[rid][ru] || ru; }
   function regIndex(id) { for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].id === id) return i; return -1; }
-  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- text, dock, cards, numbers ---------- */
   function renderText() {
@@ -659,7 +655,6 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
     el.innerHTML = html;
   }
   function tick(el, to, ms, delay) {
-    if (reduced) { el.textContent = num(to); return; }
     el.textContent = '0';
     var start = performance.now() + delay;
     (function step(now) {
@@ -967,7 +962,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
   function stepView() {
     var dk = vt.k - view.k, dx = vt.x - view.x, dy = vt.y - view.y;
     if (Math.abs(dk) > 0.0005 || Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05) {
-      var f = reduced ? 1 : 0.13;
+      var f = 0.13;
       view.k += dk * f; view.x += dx * f; view.y += dy * f; viewDirty = true;
     } else if (dk || dx || dy) { view.k = vt.k; view.x = vt.x; view.y = vt.y; viewDirty = true; }
     if (!viewDirty) return;
@@ -1176,7 +1171,6 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
     document.body.classList.remove('show-title', 'show-count', 'show-map');
     $('map').classList.remove('drawn');
     renderDock(); renderCard(); paintRegions(); refreshNumbers(0);
-    if (reduced) { showMap(true); return; }
     later(120, function () { document.body.classList.add('show-title'); });
     later(3300, showCount);
     later(8400, function () { showMap(false); });
@@ -1200,7 +1194,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
       at = (at + 1) % seq.length;
       select(seq[at]);
       var b = document.querySelector('#dock .chip[data-g="' + seq[at] + '"]');
-      if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduced ? 'auto' : 'smooth' });
+      if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     }, 3600);
     renderText();
   }
