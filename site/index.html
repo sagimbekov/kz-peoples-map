@@ -11,7 +11,7 @@
 :root {
   --bg0: #06303f; --bg1: #031a24; --bg2: #010b11;
   --ink: #eaf4f7; --ink-2: #8fb0bb;
-  --gold: #ffc93c;
+  --gold: #ffc93c; --fc: #b9a2ff;
   --line: rgba(160, 215, 230, .26); --line-strong: rgba(190, 230, 242, .62);
   --glass: rgba(5, 30, 41, .8);
   --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -44,6 +44,23 @@ button { font: inherit; color: inherit; }
 #map .reg.home.pulse { animation: homepulse 1.4s ease 3; }
 @keyframes homepulse { 50% { stroke-width: 5; fill-opacity: .26; } }
 #map .zr { stroke: var(--ink); stroke-width: 1.8; }
+/* Until the map scene has settled the map is only a picture: the intro on top of it must not answer the mouse. */
+#map:not(.drawn) .reg, #map:not(.drawn) .ring { pointer-events: none; }
+/* Districts of an opened region */
+#map .dists { display: none; }
+#map .dists.on { display: block; }
+#map .dist { fill: var(--gold); fill-opacity: 0; stroke: none; pointer-events: all; transition: fill-opacity .3s; }
+#map .dist.hot { fill-opacity: .14; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#map .dline { fill: none; stroke: rgba(234, 244, 247, .5); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+#map .dedge { fill: none; stroke: var(--gold); stroke-width: 2.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+#map.dz .reg.zr { stroke-opacity: 0; fill-opacity: 0 !important; }
+#map.dz .homeglow, #map.dz [data-home], #map.dz [data-town] { display: none; }
+/* Loader: nothing else is shown until the typefaces are in */
+.loader { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity .5s ease; z-index: 9; }
+.loader i { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--gold); animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+body:not(.ready) .stage > :not(.loader) { visibility: hidden; }
+.ready .loader { opacity: 0; pointer-events: none; }
 #map .hname { fill: var(--gold); font-weight: 600; }
 #map .town { fill: var(--gold); stroke: var(--bg2); vector-effect: non-scaling-stroke; pointer-events: none; }
 .btn.homebtn { border-color: var(--gold); color: var(--gold); }
@@ -79,6 +96,9 @@ button { font: inherit; color: inherit; }
 .head .now { margin: 2px 0 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .head .now b { font: 400 26px/1.15 var(--font-display); color: var(--gold); font-variant-numeric: tabular-nums; }
 .head .now span { font-size: 13px; color: var(--ink-2); }
+.head .live { margin: 2px 0 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.head .live:empty { display: none; }
+body.fc .head .now b, body.fc .head .live { color: var(--fc); }
 .head .hint { margin: 4px 0 0; color: var(--ink-2); font-size: 12.5px; max-width: 46ch; }
 .tools { position: absolute; right: 18px; top: 14px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .btn, .seg { border: 1px solid var(--line); background: var(--glass); border-radius: 8px; }
@@ -95,10 +115,14 @@ button { font: inherit; color: inherit; }
 /* Time bar */
 .time {
   position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock) + 4px);
-  width: min(640px, calc(100% - 24px)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  width: min(800px, calc(100% - 24px)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; align-items: center;
   background: var(--glass); border: 1px solid var(--line); border-radius: 12px; padding: 7px 12px;
 }
 .time .btn { width: 36px; height: 32px; padding: 0; }
+.time .fcbtn { width: auto; padding: 0 10px; font-size: 12.5px; white-space: nowrap; border-color: var(--fc); color: var(--fc); }
+.time.fc { border-color: var(--fc); border-style: dashed; }
+.time.fc .track input { accent-color: var(--fc); }
+.time.fc .when b, .time.fc .ticks .fc { color: var(--fc); }
 .track { position: relative; padding-bottom: 14px; min-width: 0; }
 .track input { width: 100%; margin: 0; accent-color: var(--gold); display: block; }
 .ticks { position: absolute; left: 8px; right: 8px; bottom: 0; height: 13px; font-size: 10.5px; color: var(--ink-2); pointer-events: none; }
@@ -152,8 +176,9 @@ button { font: inherit; color: inherit; }
 /* Districts of the opened region */
 .side { left: auto; right: 18px; top: 66px; width: 330px; max-height: calc(100% - var(--dock) - 134px); }
 .side h3 { margin-bottom: 2px; }
-.side .dist { gap: 11px; }
-.side .dist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; font-size: 13.5px; }
+.side .dist { gap: 3px; }
+.side .dist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; font-size: 13.5px; padding: 4px 6px; margin: 0 -6px; border-radius: 6px; }
+.side .dist li.hot { background: rgba(255, 255, 255, .09); }
 .side .dist b { font-weight: 500; overflow-wrap: anywhere; }
 .side .dist span { font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
 .side .dist .bar { grid-column: 1 / -1; display: flex; gap: 1px; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, .07); }
@@ -204,6 +229,7 @@ button { font: inherit; color: inherit; }
   .card .top, .card h3 { display: none; }
   .card .s { margin-bottom: 4px; }
   .when { width: 112px; }
+  .fcbtn .lbl { display: none; }
   .when b { font-size: 10.5px; }
   .tools { max-width: 170px; }
 }
@@ -214,6 +240,7 @@ button { font: inherit; color: inherit; }
 </head>
 <body>
 <div class="stage" id="stage">
+  <div class="loader" id="loader" aria-hidden="true"><i></i></div>
   <canvas id="dots" aria-hidden="true"></canvas>
   <svg id="map" role="group"></svg>
 
@@ -240,6 +267,7 @@ button { font: inherit; color: inherit; }
   <div class="head">
     <p class="ttl" data-t="title"></p>
     <p class="now"><b id="nowN"></b><span id="nowL"></span></p>
+    <p class="live" id="live"></p>
     <p class="hint" id="hint"></p>
   </div>
   <div class="tools">
@@ -262,6 +290,7 @@ button { font: inherit; color: inherit; }
       <div class="ticks" id="ticks"></div>
     </div>
     <div class="when"><b id="whenY"></b><span id="whenTag"></span></div>
+    <button type="button" class="btn fcbtn" id="fc"></button>
   </div>
 
   <div class="dock" id="dock" role="group"></div>
@@ -276,6 +305,8 @@ button { font: inherit; color: inherit; }
 <script src="data.js"></script>
 <script src="regions-2026.js"></script>
 <script src="details-2026.js"></script>
+<script src="names-kk.js"></script>
+<script src="districts-zhe.js"></script>
 <script>
 (function () {
   'use strict';
@@ -287,6 +318,8 @@ button { font: inherit; color: inherit; }
   var Y26 = window.KZ_2026, NAT26 = Y26.national;
   // details-2026.js: every people the Bureau's table names, by region, and each region's districts by people.
   var MORE = window.KZ_2026_MORE;
+  // districts-zhe.js: district borders, for the regions that have them (the home region only, for now).
+  var DGEO = window.KZ_DISTRICT_GEO || {};
   // The seventeen peoples of data.js under the table's own names, in the order of GROUPS.
   var TABLE17 = ['Казахи', 'Русские', 'Узбеки', 'Украинцы', 'Уйгуры', 'Немцы', 'Татары', 'Азербайджанцы', 'Корейцы', 'Турки', 'Дунгане',
     'Белорусы', 'Таджики', 'Курды', 'Поляки', 'Кыргызы', 'Чеченцы'];
@@ -330,7 +363,19 @@ button { font: inherit; color: inherit; }
     { y: 2021.75, tag: 'census', n: NAT.slice(1) },
     { y: 2026.0, tag: 'official', n: NAT26.slice(1) }
   ]);
-  var T_MIN = KEYS[0].y, T_NOW = KEYS[KEYS.length - 1].y, T_MAX = 2030;
+  // T_NOW is the last official count. «Today» is this device's clock; from T_NOW to today the figures run on at the
+  // pace of the last stretch (an estimate), and past today the same pace is the forecast, shown only when asked for.
+  var T_MIN = KEYS[0].y, T_NOW = KEYS[KEYS.length - 1].y;
+  function liveT() {
+    var d = new Date(), y = d.getFullYear(), a = new Date(y, 0, 1).getTime(), b = new Date(y + 1, 0, 1).getTime();
+    return Math.max(T_NOW, y + (d.getTime() - a) / (b - a));
+  }
+  var T_MAX = Math.max(2030, Math.ceil(liveT()) + 1);
+  // Pace of each people between the last two counts, persons a year.
+  var RATE = KEYS[KEYS.length - 1].n.map(function (v, g) {
+    var p = KEYS[KEYS.length - 2];
+    return (v - p.n[g]) / (KEYS[KEYS.length - 1].y - p.y);
+  });
   function natAt(t) {
     var a, b, out = new Array(NG), last = KEYS.length - 1;
     if (t <= KEYS[0].y) return KEYS[0].n.slice();
@@ -379,10 +424,8 @@ button { font: inherit; color: inherit; }
       'Алтайцы': 'Алтайлықтар', 'Удины': 'Удиндер', 'Кабардинцы': 'Кабардиндер', 'Лакцы': 'Лактар', 'Персы': 'Парсылар',
       'Итальянцы': 'Итальяндықтар', 'Саха(Якуты)': 'Сахалар (якуттар)', 'Хакасы': 'Хакастар', 'Ассирийцы': 'Ассириялықтар',
       'Монголы': 'Моңғолдар', 'Коми': 'Комилер' },
-    // Districts: only the home region's are translated; the others are shown as the Bureau's table writes them.
-    d: { zhe: { 'Талдыкорган г.а.': 'Талдықорған қ.ә.', 'Текели г.а.': 'Текелі қ.ә.', 'Аксуский район': 'Ақсу ауданы', 'Алакольский район': 'Алакөл ауданы',
-      'Ескельдинский район': 'Ескелді ауданы', 'Кербулакский район': 'Кербұлақ ауданы', 'Коксуский район': 'Көксу ауданы',
-      'Каратальский район': 'Қаратал ауданы', 'Панфиловский район': 'Панфилов ауданы', 'Саркандский район': 'Сарқан ауданы' } },
+    // Districts in Kazakh: names-kk.js.
+    d: window.KZ_DISTRICT_KK || {},
     r: { akm: 'Ақмола облысы', akt: 'Ақтөбе облысы', alm: 'Алматы облысы', aty: 'Атырау облысы', ekz: 'Шығыс Қазақстан облысы',
       zha: 'Жамбыл облысы', wkz: 'Батыс Қазақстан облысы', kar: 'Қарағанды облысы', kos: 'Қостанай облысы', kyz: 'Қызылорда облысы',
       man: 'Маңғыстау облысы', pav: 'Павлодар облысы', nkz: 'Солтүстік Қазақстан облысы', tur: 'Түркістан облысы',
@@ -409,13 +452,17 @@ button { font: inherit; color: inherit; }
       full: 'Толық экран', unfull: 'Шығу', fullFail: 'Бұл терезеде толық экран ашылмады. Пернетақтадан F11 басыңыз.',
       homeBtn: 'Жетісу', homeIn: 'Жетісу облысында', town: 'Талдықорған',
       all: 'Барлық этностар',
-      hint: 'Этносты немесе өңірді таңдаңыз, уақыт жолағымен жылдарды ауыстырыңыз. Өңірлер бойынша деректер — 2026 жылдың басына; басқа жылдарда сол үлестермен бағаланған.',
+      hint: 'Этносты немесе өңірді таңдаңыз, уақыт жолағымен жылдарды ауыстырыңыз. Өңір деректері — 2026 жылдың басына, басқа жылдарда сол үлестермен. 2026 жылдан кейін — 2021–2026 жж. қарқыны бойынша бағалау.',
       dot: function (u) { return '1 нүкте = ' + nf.format(u) + ' адам'; },
       share: 'Ел халқындағы үлесі', where: 'Ең көп тұратын өңірлері', pop: 'Халқы', comp: 'Этностық құрамы', back: '← Бүкіл ел',
       fEthn: 'этнос', fDist: 'аудан мен қала', fDistCity: 'қала ауданы', fShare: 'ел халқынан',
       moreBtn: 'Барлық этностар ▾', lessBtn: 'Тізімді жасыру ▴', restH: 'Қалған этностар', asOf: '2026 жылдың басы',
       fine: function (q) { return 'Бюро кестесінде аталған этностар: ' + q.named + '. Осы өңірде тұратыны: ' + q.present + '. Басқа ұлт өкілдері: ' + num(q.other) + ' адам. Ұлтын көрсетпегендер: ' + num(q.unstated) + ' адам.'; },
       distH: 'Аудандар мен қалалар', distCityH: 'Қала аудандары',
+      osm: 'Аудан шекаралары: © OpenStreetMap',
+      fcBtn: 'Болжам', fcBack: '← Бүгін', perDay: 'Тәулігіне',
+      liveLine: function (day, today) { return (day < 0 ? '▼' : '▲') + ' тәулігіне шамамен ' + signed(day) + ' адам · бүгін ' + signed(today); },
+      fcLine: function (y) { return 'Болжам, ' + y + ' жылға дейін: 2021–2026 жылдардағы қарқын сақталса'; },
       census: 'санақ', official: 'ресми дерек', estimate: 'бағалау', forecast: 'болжам',
       fail: 'Карта жүктелмеді: облыс шекаралары сыртқы кітапханадан алынады, ол қазір қолжетімсіз.'
     },
@@ -426,24 +473,30 @@ button { font: inherit; color: inherit; }
       full: 'На весь экран', unfull: 'Выйти', fullFail: 'Здесь полный экран не открылся. Нажмите F11 на клавиатуре.',
       homeBtn: 'Жетісу', homeIn: 'В области Жетісу', town: 'Талдыкорган',
       all: 'Все народы',
-      hint: 'Выберите народ или область, ползунком времени листайте годы. Цифры по областям — на начало 2026 года; в другие годы это оценка по тем же долям.',
+      hint: 'Выберите народ или область, ползунком времени листайте годы. По областям — данные на начало 2026 года, в другие годы по тем же долям. После начала 2026 года — оценка по темпу 2021–2026 годов.',
       dot: function (u) { return '1 точка = ' + nf.format(u) + ' человек'; },
       share: 'Доля в населении страны', where: 'Где живёт больше всего', pop: 'Население', comp: 'Состав населения', back: '← Вся страна',
       fEthn: 'этносов', fDist: 'районов и городов', fDistCity: 'районов города', fShare: 'населения страны',
       moreBtn: 'Все этносы ▾', lessBtn: 'Свернуть список ▴', restH: 'Остальные этносы', asOf: 'на начало 2026 года',
       fine: function (q) { return 'Этносов, названных в таблице Бюро: ' + q.named + '. Из них живут здесь: ' + q.present + '. Другие национальности: ' + num(q.other) + ' чел. Не указали национальность: ' + num(q.unstated) + ' чел.'; },
       distH: 'Районы и города', distCityH: 'Районы города',
+      osm: 'Границы районов: © OpenStreetMap',
+      fcBtn: 'Прогноз', fcBack: '← Сегодня', perDay: 'В сутки',
+      liveLine: function (day, today) { return (day < 0 ? '▼' : '▲') + ' примерно ' + signed(day) + ' человек в сутки · за сегодня ' + signed(today); },
+      fcLine: function (y) { return 'Прогноз до ' + y + ' года: если сохранится темп 2021–2026 годов'; },
       census: 'перепись', official: 'официальные данные', estimate: 'оценка', forecast: 'прогноз',
       fail: 'Карта не загрузилась: контуры областей берутся из внешней библиотеки, а она сейчас недоступна.'
     }
   };
 
-  var state = { lang: 'kk', people: null, region: null, more: false, started: false, intro: false, tour: 0, t: T_NOW, playing: false };
+  var state = { lang: 'kk', people: null, region: null, more: false, live: false, fc: false, started: false, intro: false, tour: 0, t: T_NOW, playing: false };
   var $ = function (id) { return document.getElementById(id); };
   var t = function () { return T[state.lang]; };
   var nf = new Intl.NumberFormat('ru-RU');
   var pf = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
   function num(n) { return nf.format(Math.round(n)); }
+  function signed(n) { var r = Math.round(n); return (r < 0 ? '−' : '+') + nf.format(Math.abs(r)); }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
   function pct(x) { var v = x * 100; return (v >= 1 ? v.toFixed(1).replace('.', ',') : pf.format(v)) + ' %'; }
   function gname(i) { var g = GROUPS[i]; return state.lang === 'kk' ? KK.g[g.id] : g.ru; }
   function rname(r) { return state.lang === 'kk' ? KK.r[r.id] : r.ru; }
@@ -464,6 +517,7 @@ button { font: inherit; color: inherit; }
     $('replay').innerHTML = '↻ <span class="lbl">' + t().replay + '</span>';
     $('home').innerHTML = '★ <span class="lbl">' + t().homeBtn + '</span>';
     $('full').innerHTML = '⛶ <span class="lbl">' + (document.fullscreenElement ? t().unfull : t().full) + '</span>';
+    $('fc').innerHTML = state.fc ? t().fcBack : '<span class="lbl">' + t().fcBtn + ' </span>→ ' + T_MAX;
     $('fail').textContent = t().fail;
     $('hint').textContent = t().hint;
   }
@@ -487,7 +541,8 @@ button { font: inherit; color: inherit; }
       var rows = GROUPS.map(function (x, i) { return { g: i, n: Ng[i] * share(i, ri) }; }).sort(function (a, b) { return b.n - a.n; });
       var total = rows.reduce(function (s, x) { return s + x.n; }, 0);
       card.innerHTML = '<button type="button" class="btn back" id="back">' + t().back + '</button>' +
-        '<h2>' + rname(r) + '</h2><p class="n">' + about() + num(total) + ' ' + t().unit + '</p><p class="s">' + t().dot(Z ? Z.unit : UNIT) + '</p>' +
+        '<h2>' + rname(r) + '</h2><p class="n">' + about() + num(total) + ' ' + t().unit + '</p><p class="s">' + t().dot(Z ? Z.unit : UNIT) +
+        (state.t > T_NOW + 0.01 ? ' · ' + t().perDay.toLowerCase() + ' ≈ ' + signed(RATE.reduce(function (a, v, i) { return a + v * share(i, ri); }, 0) / 365.25) : '') + '</p>' +
         '<div class="facts"><div><b>' + q.present + (q.other > 0 ? '+' : '') + '</b><span>' + t().fEthn + '</span></div>' +
         '<div><b>' + MORE.districts[r.id].length + '</b><span>' + (r.city ? t().fDistCity : t().fDist) + '</span></div>' +
         '<div><b>' + pct(r.v[0] / NAT26[0]) + '</b><span>' + t().fShare + '</span></div></div>' +
@@ -509,14 +564,16 @@ button { font: inherit; color: inherit; }
     var top = REGIONS.map(function (r, i) { return { r: r, n: Ng[g] * share(g, i) }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3);
     card.innerHTML = '<p class="hi" style="color:' + rgb(CG[g]) + '">' + HELLO[GROUPS[g].id] + '</p><h2>' + gname(g) + '</h2>' +
       '<p class="n">' + num(Ng[g]) + ' ' + t().unit + '</p>' +
-      '<p class="s">' + t().share + ': ' + pct(Ng[g] / sum(Ng)) + '<br>' + t().homeIn + ': ' + about() + num(Ng[g] * share(g, regIndex(HOME))) + '</p>' +
+      '<p class="s">' + t().share + ': ' + pct(Ng[g] / sum(Ng)) + '<br>' + t().homeIn + ': ' + about() + num(Ng[g] * share(g, regIndex(HOME))) +
+        (state.t > T_NOW + 0.01 ? '<br>' + t().perDay + ': ≈ ' + signed(RATE[g] / 365.25) : '') + '</p>' +
       '<h3>' + t().where + '</h3><ol class="top">' + top.map(function (x) {
         return '<li><b>' + rname(x.r) + '</b><span>' + about() + num(x.n) + '</span><i style="background:' + rgb(CG[g]) + ';width:' + (top[0].n ? x.n / top[0].n * 100 : 0).toFixed(1) + '%"></i></li>';
       }).join('') + '</ol>';
     card.classList.add('on');
   }
+  var MONTHS_OF_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
   function whenText(tt) {
-    var y = Math.floor(tt + 1e-6), tag = tt > T_NOW + 0.02 ? 'forecast' : 'estimate';
+    var y = Math.floor(tt + 1e-6), tag = tt > liveT() + 0.003 ? 'forecast' : 'estimate';
     KEYS.forEach(function (k) { if (Math.abs(k.y - tt) < 0.07) tag = k.tag; });
     var label = String(tt < 2021.5 ? Math.round(tt) : y);
     if (tt >= 2021.5) label = MONTHS[state.lang][Math.min(11, Math.floor((tt - y) * 12 + 1e-6))] + ' ' + y;
@@ -531,13 +588,14 @@ button { font: inherit; color: inherit; }
     var key = ri + '|' + state.lang + '|' + g;
     if (key === sideKey) return;
     sideKey = key;
-    var r = REGIONS[ri], list = MORE.districts[r.id].slice(), head = r.city ? t().distCityH : t().distH, html;
+    hotD = -1;
+    var r = REGIONS[ri], src = MORE.districts[r.id], list = src.slice(), head = r.city ? t().distCityH : t().distH, html;
     if (g == null) {
       list.sort(function (a, b) { return b[1] - a[1]; });
       html = list.map(function (d) {
         var parts = GROUPS.map(function (x, i) { return { g: i, n: d[i + 2] }; }).sort(function (a, b) { return b.n - a.n; });
         var shown = parts.filter(function (x) { return x.n / d[1] >= 0.01; }), small = d[1] - shown.reduce(function (s, x) { return s + x.n; }, 0);
-        return '<li><b>' + dname(r.id, d[0]) + '</b><span>' + num(d[1]) + '</span><div class="bar">' + shown.map(function (x) {
+        return '<li data-d="' + src.indexOf(d) + '"><b>' + dname(r.id, d[0]) + '</b><span>' + num(d[1]) + '</span><div class="bar">' + shown.map(function (x) {
           return '<i style="flex:' + x.n + ' 0 0;background:' + rgb(CG[x.g]) + '"></i>';
         }).join('') + (small > 0 ? '<i class="sm" style="flex:' + small + ' 0 0"></i>' : '') + '</div><small>' + parts.slice(0, 3).filter(function (x) { return x.n > 0; }).map(function (x) {
           return gname(x.g) + ' ' + pct(x.n / d[1]);
@@ -549,31 +607,54 @@ button { font: inherit; color: inherit; }
       head = gname(g) + ' · ' + head;
       html = list.map(function (d) {
         var n = d[g + 2];
-        return '<li><b>' + dname(r.id, d[0]) + '</b><span>' + num(n) + '</span><div class="bar"><i style="flex:0 0 ' + (n / max * 100).toFixed(1) + '%;background:' + rgb(CG[g]) + '"></i></div>' +
+        return '<li data-d="' + src.indexOf(d) + '"><b>' + dname(r.id, d[0]) + '</b><span>' + num(n) + '</span><div class="bar"><i style="flex:0 0 ' + (n / max * 100).toFixed(1) + '%;background:' + rgb(CG[g]) + '"></i></div>' +
           '<small>' + pct(d[1] ? n / d[1] : 0) + ' · ' + num(d[1]) + ' ' + t().unit + '</small></li>';
       }).join('');
     }
-    side.innerHTML = '<h3>' + head + '</h3><p class="s">' + t().asOf + '</p><ol class="dist">' + html + '</ol>';
+    side.innerHTML = '<h3>' + head + '</h3><p class="s">' + t().asOf + '</p><ol class="dist">' + html + '</ol>' +
+      (dplaces[r.id] ? '<p class="fine">' + t().osm + '</p>' : '');
     side.scrollTop = 0; side.classList.add('on');
   }
   var cardAt = 0;
   function refreshNumbers(now) {
-    var Ng = natAt(state.t), total = sum(Ng), w = whenText(state.t);
+    var Ng = natAt(state.t), total = sum(Ng), w = whenText(state.t), line = '';
     $('nowN').textContent = num(total);
-    $('nowL').textContent = w[0] + ' · ' + w[1] + ' · ' + t().dot(Z ? Z.unit : UNIT);
+    if (state.live) {
+      // Today: the clock to the second, and how fast the country grows by the pace of the last stretch.
+      var d = new Date(), date = d.getDate() + ' ' + (state.lang === 'ru' ? MONTHS_OF_RU : MONTHS.kk)[d.getMonth()] + ' ' + d.getFullYear();
+      var clock = two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
+      var day = sum(RATE) / 365.25, part = (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400;
+      $('nowL').textContent = date + ', ' + clock + ' · ' + t().estimate + ' · ' + t().dot(Z ? Z.unit : UNIT);
+      w = [clock, date]; line = t().liveLine(day, day * part);
+    } else {
+      $('nowL').textContent = w[0] + ' · ' + w[1] + ' · ' + t().dot(Z ? Z.unit : UNIT);
+      if (state.fc) line = t().fcLine(T_MAX);
+    }
+    $('live').textContent = line;
     $('whenY').textContent = w[0]; $('whenTag').textContent = w[1];
     document.querySelectorAll('#dock .ct').forEach(function (el, i) { el.textContent = num(i === 0 ? total : Ng[i - 1]); });
     if (document.activeElement !== $('year')) $('year').value = state.t;
     if (now - cardAt > 300) { cardAt = now; if ($('card').classList.contains('on') && !$('card').matches(':hover')) renderCard(); }
   }
+  // The time bar holds one of two stretches: the past up to today, or today to the end of the forecast.
+  function range() { var lt = liveT(); return state.fc ? [Math.min(lt, T_MAX - 1), T_MAX] : [T_MIN, lt]; }
+  function setRange() {
+    var r = range(), y = $('year');
+    y.min = Math.min(r[0], Number(y.max)).toFixed(2); y.max = r[1].toFixed(2); y.min = r[0].toFixed(2); y.value = state.t;
+    $('time').classList.toggle('fc', state.fc); document.body.classList.toggle('fc', state.fc);
+    renderTicks(); renderText(); numbersDirty = true;
+  }
+  function goLive() { state.fc = false; state.live = true; state.t = liveT(); setPlaying(false); setRange(); }
+  function goForecast() { state.fc = true; state.live = false; state.t = liveT(); setRange(); setPlaying(true); }
   function renderTicks() {
-    var el = $('ticks'), w = el.offsetWidth || 400, lastX = -99, html = '';
-    lastX = 1e9;
-    for (var i = KEYS.length - 1; i >= 0; i--) {
-      var x = (KEYS[i].y - T_MIN) / (T_MAX - T_MIN) * w;
+    var el = $('ticks'), w = el.offsetWidth || 400, r = range(), lastX = 1e9, html = '', marks = [];
+    if (state.fc) for (var y = Math.ceil(r[0] + 0.2); y <= T_MAX; y++) marks.push(y);
+    else KEYS.forEach(function (k) { marks.push(k.y); });
+    for (var i = marks.length - 1; i >= 0; i--) {
+      var x = (marks[i] - r[0]) / (r[1] - r[0]) * w;
       if (lastX - x < 36) continue;
       lastX = x;
-      html += '<span' + (i === KEYS.length - 1 ? ' class="fc"' : '') + ' style="left:' + (x / w * 100).toFixed(2) + '%">' + Math.floor(KEYS[i].y) + '</span>';
+      html += '<span' + (i === marks.length - 1 ? ' class="fc"' : '') + ' style="left:' + (x / w * 100).toFixed(2) + '%">' + Math.floor(marks[i]) + '</span>';
     }
     el.innerHTML = html;
   }
@@ -590,7 +671,7 @@ button { font: inherit; color: inherit; }
 
   /* ---------- map, dots ---------- */
   // Outlines: the twenty regions of today. The file keeps rings the other way round than d3 reads them, so they are turned.
-  function rewind(fc) {
+  function rewind(fc, idOf) {
     var fix = function (rings) {
       return rings.map(function (ring, i) {
         var big = d3.geoArea({ type: 'Polygon', coordinates: [ring] }) > 2 * Math.PI;
@@ -599,13 +680,13 @@ button { font: inherit; color: inherit; }
     };
     return { type: 'FeatureCollection', features: fc.features.map(function (f) {
       var g = f.geometry, c = g.type === 'Polygon' ? fix(g.coordinates) : g.coordinates.map(fix);
-      return { type: 'Feature', id: f.properties['hc-key'], properties: {}, geometry: { type: g.type, coordinates: c } };
+      return { type: 'Feature', id: idOf(f), properties: {}, geometry: { type: g.type, coordinates: c } };
     }) };
   }
   var FC = null, OUTER = null;
   try {
     var raw = window.Highcharts && window.Highcharts.maps && window.Highcharts.maps['countries/kz/kz-all'];
-    if (window.d3 && raw && raw.features) FC = rewind(raw);
+    if (window.d3 && raw && raw.features) FC = rewind(raw, function (f) { return f.properties['hc-key']; });
   } catch (e) { FC = null; }
   try {
     if (FC && window.topojson && window.topojson.topology) {
@@ -617,7 +698,7 @@ button { font: inherit; color: inherit; }
   var hit = document.createElement('canvas').getContext('2d');
   var W = 0, H = 0, dpr = 1, scaleK = 1, cx0 = 0, cy0 = 0;
   var A = null, Z = null, zAlpha = 0, aMul = 1;
-  var samplers = [], bounds = [];
+  var samplers = [], bounds = [], dplaces = {};
   var view = { k: 1, x: 0, y: 0 }, vt = { k: 1, x: 0, y: 0 }, viewDirty = true;
   var cur = GROUPS.map(function () { return { c: DIM.slice(), a: 0, s: 1.4 }; });
   var spots = [], spotsAt = 0, popups = [], numbersDirty = true, numbersAt = 0;
@@ -633,13 +714,16 @@ button { font: inherit; color: inherit; }
   }
   // A pool of dots. A dot of a people exists while the people's national number is above the dot's threshold,
   // so moving through time makes dots arrive and leave.
-  function makePool(regs, unit, seed) {
+  // A place is where dots may land: a region or a district. r is its region, sample gives a point inside it, and
+  // sh(g) is the part of people g that lives there.
+  function regPlace(ri) { return { r: ri, sample: samplers[ri], sh: function (g) { return share(g, ri); } }; }
+  function makePool(places, unit, seed) {
     var rng = mulberry(seed), X = [], Y = [], G = [], R = [], TH = [];
-    regs.forEach(function (ri) {
-      var sample = samplers[ri];
+    places.forEach(function (pl) {
+      var sample = pl.sample, ri = pl.r;
       if (!sample) return;
       for (var g = 0; g < NG; g++) {
-        var sh = share(g, ri);
+        var sh = pl.sh(g);
         if (!sh) continue;
         var u = rng();
         for (var i = 0; ; i++) {
@@ -705,6 +789,66 @@ button { font: inherit; color: inherit; }
       world.append('text').attr('class', 'cname hname').attr('text-anchor', 'middle').attr('x', hc[0]).attr('y', hc[1] - 12).attr('data-home', '1');
       world.append('text').attr('class', 'cname').attr('x', tk[0] + 7).attr('y', tk[1] + 4).attr('data-town', '1');
     }
+    // Districts, where their borders are known. They are drawn only while their region is open, and then the
+    // region's dots are placed district by district, by the Bureau's count of each people in each district.
+    dplaces = {};
+    Object.keys(DGEO).forEach(function (rid) {
+      var ri = regIndex(rid), rows = MORE.districts[rid], places = [];
+      if (ri < 0 || !bounds[ri] || !rows) return;
+      var dfc = rewind({ features: DGEO[rid].map(function (d) {
+        return { properties: { ru: d.ru }, geometry: { type: 'MultiPolygon', coordinates: d.polys } };
+      }) }, function (f) { return f.properties.ru; });
+      var grp = world.append('g').attr('class', 'dists').attr('data-r', rid), names = [];
+      dfc.features.forEach(function (f) {
+        var di = -1;
+        rows.forEach(function (row, i) { if (row[0] === f.id) di = i; });
+        if (di < 0) return;
+        var d = path(f), p2 = new Path2D(d), b = path.bounds(f), cen = path.centroid(f), row = rows[di];
+        grp.append('path').attr('class', 'dist').attr('d', d).attr('data-d', di);
+        // the name stands in the district's largest piece, not between its pieces
+        var big = f, best = 0;
+        if (f.geometry.type === 'MultiPolygon' && f.geometry.coordinates.length > 1) {
+          f.geometry.coordinates.forEach(function (c) {
+            var one = { type: 'Feature', geometry: { type: 'Polygon', coordinates: c } }, ar = path.area(one);
+            if (ar > best) { best = ar; big = one; }
+          });
+        }
+        names.push([di, path.centroid(big), path.area(f)]);
+        places.push({ r: ri, sh: function (g) { return NAT26[g + 1] ? row[g + 2] / NAT26[g + 1] : 0; }, sample: function (rng) {
+          for (var k = 0; k < 80; k++) {
+            var x = b[0][0] + rng() * (b[1][0] - b[0][0]), y = b[0][1] + rng() * (b[1][1] - b[0][1]);
+            if (hit.isPointInPath(p2, x, y, 'evenodd')) return [x, y];
+          }
+          return cen;
+        } });
+      });
+      if (places.length !== rows.length) { grp.remove(); return; } // all of a region's districts, or none
+      try {
+        var dt = window.topojson.topology({ d: dfc });
+        grp.append('path').attr('class', 'dline').attr('d', path(window.topojson.mesh(dt, dt.objects.d, function (a, b) { return a !== b; })));
+        grp.append('path').attr('class', 'dedge').attr('d', path(window.topojson.mesh(dt, dt.objects.d, function (a, b) { return a === b; })));
+      } catch (e) { grp.selectAll('.dist').style('stroke', 'rgba(234, 244, 247, .5)').style('vector-effect', 'non-scaling-stroke'); }
+      // Names must not sit on each other at the size the region is opened at. The smallest districts (the towns)
+      // take their own middle first; a larger one whose name would collide steps up, down or aside.
+      var zk = viewFor(ri).k, taken = [];
+      var tries = [[0, 0, 'middle'], [0, -14, 'middle'], [0, 14, 'middle'], [0, -28, 'middle'], [0, 28, 'middle'], [10, 0, 'start'], [-10, 0, 'end'], [0, -42, 'middle'], [0, 42, 'middle']];
+      names.sort(function (a, b) { return a[2] - b[2]; }).forEach(function (x) {
+        var wpx = Math.max(dname(rid, rows[x[0]][0]).length, rows[x[0]][0].length) * 6.6, pick = null;
+        tries.forEach(function (c) {
+          if (pick) return;
+          var cx = x[1][0] * zk + c[0], cy = x[1][1] * zk + c[1];
+          var box = [c[2] === 'middle' ? cx - wpx / 2 : c[2] === 'start' ? cx : cx - wpx, cy - 11, 0, cy + 3];
+          box[2] = box[0] + wpx;
+          var clash = taken.some(function (q) { return box[0] < q[2] + 4 && box[2] > q[0] - 4 && box[1] < q[3] + 1 && box[3] > q[1] - 1; });
+          if (!clash) pick = { c: c, box: box };
+        });
+        if (!pick) pick = { c: tries[0], box: null };
+        if (pick.box) taken.push(pick.box);
+        grp.append('text').attr('class', 'cname dname').attr('text-anchor', pick.c[2])
+          .attr('x', x[1][0] + pick.c[0] / zk).attr('y', x[1][1] + pick.c[1] / zk).attr('data-dn', x[0]).attr('data-r', rid);
+      });
+      dplaces[rid] = places;
+    });
     REGIONS.forEach(function (r, ri) {
       if (!r.city) return;
       var c = projection(r.city);
@@ -717,19 +861,27 @@ button { font: inherit; color: inherit; }
         return [c[0] + Math.cos(a) * q, c[1] + Math.sin(a) * q * 0.85];
       };
     });
-    A = makePool(REGIONS.map(function (r, i) { return i; }), UNIT, 20210901);
+    A = makePool(REGIONS.map(function (r, i) { return regPlace(i); }), UNIT, 20210901);
     paintMapText(); paintRegions();
 
     svg.selectAll('.reg, .ring')
       .on('pointermove', function (ev) { if (ev.pointerType === 'mouse') showTip(this.getAttribute('data-id'), ev); })
       .on('pointerleave', function () { $('tip').hidden = true; })
       .on('click', function (ev) { ev.stopPropagation(); stopTour(); zoomTo(regIndex(this.getAttribute('data-id'))); });
+    svg.selectAll('.dist')
+      .on('pointermove', function (ev) { hot(Number(this.getAttribute('data-d'))); if (ev.pointerType === 'mouse') showDistTip(this, ev); })
+      .on('pointerleave', function () { $('tip').hidden = true; hot(-1); })
+      .on('click', function (ev) { ev.stopPropagation(); });
     svg.on('click', function () { if (state.region != null) zoomTo(null); });
   }
   function paintMapText() {
     document.querySelectorAll('#map [data-city]').forEach(function (n) {
       var id = n.getAttribute('data-city');
       n.textContent = state.lang === 'kk' ? KK.c[id] : REGIONS[regIndex(id)].ruS;
+    });
+    document.querySelectorAll('#map [data-dn]').forEach(function (n) {
+      var rid = n.getAttribute('data-r');
+      n.textContent = dname(rid, MORE.districts[rid][Number(n.getAttribute('data-dn'))][0]);
     });
     var hn = document.querySelector('#map [data-home]'), tn = document.querySelector('#map [data-town]');
     if (hn) hn.textContent = rname(REGIONS[regIndex(HOME)]);
@@ -748,6 +900,38 @@ button { font: inherit; color: inherit; }
     var glow = document.querySelector('#map .homeglow');
     if (glow) glow.style.opacity = state.region != null && state.region !== regIndex(HOME) ? 0.35 : 1;
     $('map').classList.toggle('zoomed', state.region != null);
+    // The opened region's districts, tinted by the chosen people the way the regions are.
+    var rid = state.region != null ? REGIONS[state.region].id : null, dz = !!(rid && dplaces[rid]);
+    $('map').classList.toggle('dz', dz);
+    document.querySelectorAll('#map .dists').forEach(function (n) { n.classList.toggle('on', dz && n.getAttribute('data-r') === rid); });
+    if (dz) {
+      var rows = MORE.districts[rid], dmax = 1;
+      if (g != null) rows.forEach(function (row) { dmax = Math.max(dmax, row[g + 2]); });
+      document.querySelectorAll('#map .dists.on .dist').forEach(function (n) {
+        var row = rows[Number(n.getAttribute('data-d'))];
+        n.style.fill = g == null ? '' : rgb(CG[g]);
+        n.style.fillOpacity = g == null ? '' : (0.34 * row[g + 2] / dmax).toFixed(3);
+      });
+    }
+  }
+  // One district is «hot» at a time: under the mouse on the map, or under it in the list.
+  var hotD = -1;
+  function hot(di) {
+    if (di === hotD) return;
+    hotD = di;
+    document.querySelectorAll('#map .dists.on .dist, #side li[data-d]').forEach(function (n) {
+      n.classList.toggle('hot', Number(n.getAttribute('data-d')) === di);
+    });
+  }
+  function showDistTip(node, ev) {
+    var rid = REGIONS[state.region].id, row = MORE.districts[rid][Number(node.getAttribute('data-d'))], g = state.people, tip = $('tip');
+    tip.innerHTML = '<b>' + dname(rid, row[0]) + '</b><span>' + (g == null ? t().pop + ': ' + num(row[1])
+      : gname(g) + ': ' + num(row[g + 2]) + ' · ' + pct(row[1] ? row[g + 2] / row[1] : 0)) + ' · ' + t().asOf + '</span>';
+    tip.hidden = false;
+    var x = ev.clientX + 14, y = ev.clientY + 14;
+    if (x + tip.offsetWidth > W - 8) x = ev.clientX - tip.offsetWidth - 10;
+    if (y + tip.offsetHeight > H - 8) y = ev.clientY - tip.offsetHeight - 10;
+    tip.style.left = Math.max(4, x) + 'px'; tip.style.top = Math.max(4, y) + 'px';
   }
   function showTip(id, ev) {
     var ri = regIndex(id), r = REGIONS[ri], tip = $('tip'), g = state.people, Ng = natAt(state.t), total = 0;
@@ -761,17 +945,20 @@ button { font: inherit; color: inherit; }
     if (y + tip.offsetHeight > H - 8) y = ev.clientY - tip.offsetHeight - 10;
     tip.style.left = Math.max(4, x) + 'px'; tip.style.top = Math.max(4, y) + 'px';
   }
+  function viewFor(ri) {
+    var b = bounds[ri], wide = W >= 900;
+    var left = wide ? 350 : 16, right = W >= 1100 ? W - 370 : W - 16, top = W < 760 ? 80 : 110, bottom = H - $('dock').offsetHeight - (W < 760 ? 190 : 76);
+    var bw = b[1][0] - b[0][0], bh = b[1][1] - b[0][1];
+    var k = Math.min(10, Math.max(1.2, Math.min((right - left) / bw, (bottom - top) / bh) * 0.88));
+    return { k: k, x: (left + right) / 2 - k * (b[0][0] + b[1][0]) / 2, y: (top + bottom) / 2 - k * (b[0][1] + b[1][1]) / 2 };
+  }
   function zoomTo(ri) {
     if (ri == null || ri < 0 || ri === state.region || !bounds[ri]) {
       state.region = null; Z = null; vt = { k: 1, x: 0, y: 0 };
     } else {
       state.region = ri;
-      var b = bounds[ri], wide = W >= 900;
-      var left = wide ? 350 : 16, right = W >= 1100 ? W - 370 : W - 16, top = W < 760 ? 80 : 110, bottom = H - $('dock').offsetHeight - (W < 760 ? 190 : 76);
-      var bw = b[1][0] - b[0][0], bh = b[1][1] - b[0][1];
-      var k = Math.min(10, Math.max(1.2, Math.min((right - left) / bw, (bottom - top) / bh) * 0.88));
-      vt = { k: k, x: (left + right) / 2 - k * (b[0][0] + b[1][0]) / 2, y: (top + bottom) / 2 - k * (b[0][1] + b[1][1]) / 2 };
-      Z = makePool([ri], unitFor(ri), 977 + ri);
+      vt = viewFor(ri);
+      Z = makePool(dplaces[REGIONS[ri].id] || [regPlace(ri)], unitFor(ri), 977 + ri);
       Z.instant = true; Z.region = ri; zAlpha = 0;
     }
     $('tip').hidden = true;
@@ -899,12 +1086,17 @@ button { font: inherit; color: inherit; }
       ctx.fillText(p.txt, p.x, p.y - u * 26);
     });
   }
-  var last = 0;
+  var last = 0, liveSec = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     var dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (document.hidden) return;
     if (state.playing) advance(dt);
+    else if (state.live) {
+      state.t = liveT();
+      var sec = Math.floor(Date.now() / 1000);
+      if (sec !== liveSec) { liveSec = sec; numbersDirty = true; }
+    }
     stepView();
     if (!state.started || !A) return;
     if (now - spotsAt > 500) readSpots(now);
@@ -932,9 +1124,14 @@ button { font: inherit; color: inherit; }
 
   /* ---------- time ---------- */
   function advance(dt) {
-    var rate = state.t < 2021.75 ? 4 : state.t < T_NOW ? 0.9 : 0.06;
-    state.t = Math.min(T_MAX, state.t + rate * dt);
-    if (state.t >= T_MAX) setPlaying(false);
+    if (state.fc) {
+      state.t = Math.min(T_MAX, state.t + 0.3 * dt);
+      if (state.t >= T_MAX) setPlaying(false);
+    } else {
+      var end = liveT();
+      state.t += (state.t < 2021.75 ? 4 : 0.9) * dt;
+      if (state.t >= end) { state.t = end; state.live = true; setPlaying(false); }
+    }
     numbersDirty = true;
   }
   function setPlaying(on) {
@@ -961,6 +1158,7 @@ button { font: inherit; color: inherit; }
   }
   function showMap(instant) {
     document.body.classList.add('show-title', 'show-count', 'show-map');
+    goLive();
     $('big').textContent = num(sum(natAt(T_NOW)));
     if (instant) { launch(true); $('map').classList.add('drawn'); }
     else {
@@ -971,7 +1169,7 @@ button { font: inherit; color: inherit; }
   }
   function play() {
     clearTimers(); stopTour(); setPlaying(false);
-    state.started = false; state.people = null; state.t = T_NOW;
+    state.started = false; state.people = null; state.t = T_NOW; state.live = false; state.fc = false; setRange();
     zoomTo(null);
     view = { k: 1, x: 0, y: 0 }; viewDirty = true;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -1030,11 +1228,18 @@ button { font: inherit; color: inherit; }
     }
     else if (b.id === 'tour') { if (state.tour) stopTour(); else startTour(); }
     else if (b.id === 'play') {
-      if (!state.playing && state.t >= T_MAX - 0.01) state.t = T_MIN;
+      if (!state.playing) {
+        if (state.fc) { if (state.t >= T_MAX - 0.01) state.t = range()[0]; }
+        else if (state.live || state.t >= liveT() - 0.01) state.t = T_MIN;
+        state.live = false;
+      }
       setPlaying(!state.playing);
     }
+    else if (b.id === 'fc') { if (state.fc) goLive(); else goForecast(); }
   });
   document.addEventListener('fullscreenchange', renderText);
+  $('side').addEventListener('pointerover', function (ev) { var li = ev.target.closest('li[data-d]'); hot(li ? Number(li.getAttribute('data-d')) : -1); });
+  $('side').addEventListener('pointerleave', function () { hot(-1); });
   var noteT = 0;
   function note(text, near) {
     var tip = $('tip'), q = near.getBoundingClientRect();
@@ -1043,14 +1248,25 @@ button { font: inherit; color: inherit; }
     tip.style.top = (q.bottom + 8) + 'px';
     clearTimeout(noteT); noteT = setTimeout(function () { tip.hidden = true; }, 5000);
   }
-  $('year').addEventListener('input', function () { setPlaying(false); state.t = Number(this.value); numbersDirty = true; });
+  $('year').addEventListener('input', function () {
+    setPlaying(false);
+    var v = Number(this.value), end = liveT(), near = null;
+    if (state.fc) { state.live = false; state.t = v; }
+    else if (v >= end - 0.3) { state.live = true; state.t = end; }
+    else {
+      // close to a count the bar takes the count itself, so the exact figures can be reached
+      KEYS.forEach(function (k) { if (Math.abs(k.y - v) < 0.4) near = k.y; });
+      state.live = false; state.t = near == null ? v : near;
+    }
+    numbersDirty = true;
+  });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && state.region != null) zoomTo(null); });
 
   var resizeT = 0;
   window.addEventListener('resize', function () {
     clearTimeout(resizeT);
     resizeT = setTimeout(function () {
-      if (window.innerWidth === W && window.innerHeight === H) return;
+      if (!booted || (window.innerWidth === W && window.innerHeight === H)) return;
       document.documentElement.style.setProperty('--dock', $('dock').offsetHeight + 'px');
       var was = state.started;
       build(); renderCard(); renderTicks();
@@ -1058,13 +1274,24 @@ button { font: inherit; color: inherit; }
     }, 150);
   });
 
-  $('year').min = T_MIN; $('year').max = T_MAX; $('year').value = state.t;
-  renderText();
-  renderDock();
-  build();
-  renderTicks();
-  requestAnimationFrame(frame);
-  play();
+  // Nothing is laid out or started until the two typefaces are in; a loader stands there meanwhile. If they never
+  // come (no network), the page starts on the system typeface after seven seconds.
+  var booted = false;
+  function boot() {
+    if (booted) return;
+    booted = true;
+    document.body.classList.add('ready');
+    renderText(); renderDock(); build(); setRange();
+    requestAnimationFrame(frame);
+    play();
+  }
+  var sample = 'Бір шаңырақ астында Қазақстан ұйғыр өзбек әзербайжан 0123456789 Salom';
+  if (document.fonts && document.fonts.load) {
+    Promise.all(['600 32px "Unbounded"', '400 32px "Unbounded"', '400 15px "Golos Text"', '500 15px "Golos Text"', '600 15px "Golos Text"']
+      .map(function (f) { return document.fonts.load(f, sample); }))
+      .then(function () { return document.fonts.ready; }).then(boot, boot);
+    setTimeout(boot, 7000);
+  } else boot();
 })();
 </script>
 </body>
