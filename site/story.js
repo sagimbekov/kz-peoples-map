@@ -103,6 +103,21 @@
           return '<article class="st-step" data-i="' + i + '"><p class="st-y">' + esc(tx(st.year, c)) + '</p><h3>' + esc(tx(st.h, c)) + '</h3><p>' + esc(tx(st.p, c)) + '</p></article>';
         }).join('') + '</div></section>';
     }
+    if (s.type === 'scripts') {
+      return '<section class="st-scr st-map" data-s="' + si + '"><div class="st-pin">' + h +
+        '<p class="st-scr-sub">' + esc(tx(s.p, c)) + '</p><div class="st-stage">' + s.steps.map(function (st, i) {
+          var letters = st.mode === 'rtl' ? '<span class="whole">' + esc(st.word) + '</span>' : Array.from(st.word).map(function (ch, j) {
+            return '<span style="--k:' + j + '">' + esc(ch) + '</span>';
+          }).join('');
+          return '<div class="st-word ' + st.mode + '" data-i="' + i + '"' + (st.mode === 'rtl' ? ' dir="rtl"' : '') + '>' + letters + '</div>';
+        }).join('') + '<div class="st-dir"></div></div><ol class="st-rail">' + s.steps.map(function (st, i) {
+          return '<li data-i="' + i + '"><i></i><span>' + esc(tx(st.era, c)) + '</span></li>';
+        }).join('') + '</ol></div>' +
+        '<div class="st-steps">' + s.steps.map(function (st, i) {
+          return '<article class="st-step" data-i="' + i + '"><p class="st-y">' + esc(tx(st.era, c)) + '</p><h3>' + esc(tx(st.name, c)) + '</h3><p>' + esc(tx(st.p, c)) + '</p>' +
+            (st.tree ? '<ol class="st-tree">' + st.tree.map(function (x) { return '<li>' + esc(tx(x, c)) + '</li>'; }).join('') + '</ol>' : '') + '</article>';
+        }).join('') + '</div></section>';
+    }
     if (s.type === 'chart') {
       return '<section class="st-sec st-chart" data-s="' + si + '">' + h + '<p class="rv">' + esc(tx(s.p, c)) + '</p><div class="st-plot"></div>' +
         '<h3 class="rv">' + esc(tx(s.bars, c)) + '</h3><div class="st-bars rv"></div></section>';
@@ -145,7 +160,10 @@
       });
     }, { root: sc, rootMargin: '0px 0px -12% 0px', threshold: 0.01 });
     sc.querySelectorAll('.rv').forEach(function (n) { cur.io.observe(n); });
-    sc.querySelectorAll('.st-map').forEach(function (n) { cur.maps.push(makeMap(n, cur.S.sections[Number(n.dataset.s)])); });
+    sc.querySelectorAll('.st-map').forEach(function (n) {
+      var sec = cur.S.sections[Number(n.dataset.s)];
+      cur.maps.push(sec.type === 'scripts' ? makeScripts(n, sec) : makeMap(n, sec));
+    });
     sc.querySelectorAll('.st-chart').forEach(function (n) { cur.charts.push(makeChart(n, cur.S.sections[Number(n.dataset.s)])); });
     onScroll();
   }
@@ -326,6 +344,36 @@
       },
       redraw: function () { var a = active; draw(); setStep(Math.max(0, a)); },
       stop: function () { if (raf) cancelAnimationFrame(raf); raf = 0; }
+    };
+  }
+
+  /* ---------- one word in the scripts it was written in ---------- */
+  var ARROW = { ltr: '→', rtl: '←', ttb: '↓' };
+  function makeScripts(node, sec) {
+    var steps = node.querySelectorAll('.st-step'), words = node.querySelectorAll('.st-word'), rail = node.querySelectorAll('.st-rail li'), dir = node.querySelector('.st-dir'), active = -1;
+    function setStep(i) {
+      if (i === active) return;
+      var back = i < active;
+      active = i;
+      steps.forEach(function (n, j) { n.classList.toggle('on', j === i); });
+      words.forEach(function (w, j) {
+        w.classList.toggle('on', j === i);
+        w.classList.toggle('gone', j !== i && (back ? j > i : j < i));
+      });
+      rail.forEach(function (li, j) { li.classList.toggle('on', j === i); li.classList.toggle('past', j < i); });
+      node.style.setProperty('--rp', (i / Math.max(1, rail.length - 1)).toFixed(3));
+      dir.textContent = ARROW[sec.steps[i].mode];
+      dir.className = 'st-dir ' + sec.steps[i].mode;
+      dir.classList.remove('pop'); void dir.offsetWidth; dir.classList.add('pop');
+    }
+    return {
+      scroll: function (vh) {
+        var best = 0;
+        steps.forEach(function (n, j) { if (n.getBoundingClientRect().top < vh * 0.62) best = j; });
+        setStep(best);
+      },
+      redraw: function () {},
+      stop: function () {}
     };
   }
 
