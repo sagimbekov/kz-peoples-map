@@ -93,6 +93,7 @@
 .st-steps { position: relative; z-index: 1; margin-top: -100vh; margin-top: -100svh; padding: 50vh clamp(16px, 5vw, 60px) 40vh; pointer-events: none; }
 .st-step { pointer-events: auto; max-width: 400px; margin: 0 0 75vh; padding: 20px 22px; border-radius: 14px; background: rgba(3, 22, 30, .82); border: 1px solid var(--line); backdrop-filter: blur(8px); opacity: .35; transform: translateX(-10px); transition: opacity .5s, transform .5s, border-color .5s; }
 .st-step:last-child { margin-bottom: 10vh; }
+.st-steps .st-step.up { opacity: 0; transform: translateY(-12px); }
 .st-step.on { opacity: 1; transform: none; border-color: rgba(var(--c), .7); }
 .st-step .st-y { margin: 0; font: 600 13px var(--font-display); color: rgb(var(--c)); letter-spacing: .08em; }
 .st-step h3 { margin: 6px 0 8px; font: 600 20px/1.2 var(--font-display); }

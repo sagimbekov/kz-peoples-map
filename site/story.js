@@ -338,8 +338,13 @@
     draw();
     return {
       scroll: function (vh) {
-        var best = 0;
-        steps.forEach(function (n, j) { if (n.getBoundingClientRect().top < vh * 0.62) best = j; });
+        var best = 0, narrow = window.innerWidth < 760;
+        steps.forEach(function (n, j) {
+          var top = n.getBoundingClientRect().top;
+          if (top < vh * (narrow ? 0.8 : 0.62)) best = j;
+          // on a phone a card that has risen over the picture fades away
+          n.classList.toggle('up', narrow && top < vh * 0.42);
+        });
         setStep(best);
       },
       redraw: function () { var a = active; draw(); setStep(Math.max(0, a)); },
@@ -368,8 +373,13 @@
     }
     return {
       scroll: function (vh) {
-        var best = 0;
-        steps.forEach(function (n, j) { if (n.getBoundingClientRect().top < vh * 0.62) best = j; });
+        var best = 0, narrow = window.innerWidth < 760;
+        steps.forEach(function (n, j) {
+          var top = n.getBoundingClientRect().top;
+          if (top < vh * (narrow ? 0.8 : 0.62)) best = j;
+          // on a phone a card that has risen over the picture fades away
+          n.classList.toggle('up', narrow && top < vh * 0.42);
+        });
         setStep(best);
       },
       redraw: function () {},
