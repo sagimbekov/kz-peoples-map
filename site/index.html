@@ -170,7 +170,13 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
 .card .more { width: 100%; margin: 10px 0 0; padding: 5px 10px; font-size: 13px; }
 .card .resth { margin-top: 12px; }
 .card .rest { gap: 1px; }
-.card .rest li { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.6rem; gap: 8px; padding: 2px 4px; font-size: 13px; }
+.card .rest button {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 3.6rem; gap: 8px; align-items: center; width: 100%;
+  border: 0; background: transparent; color: inherit; padding: 2px 4px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; font-size: 13px;
+}
+.card .rest button:hover, .card .rest button[aria-pressed="true"] { background: rgba(255, 255, 255, .08); }
+.card .rest button[aria-pressed="true"] b, .card .oth button[aria-expanded="true"] b { color: rgb(255, 211, 110); }
+.card .exdot { display: block; color: rgb(255, 211, 110); font-size: 12px; padding: 1px 4px 4px; }
 .card .rest b { font-weight: 400; }
 .card .rest span { font-variant-numeric: tabular-nums; color: var(--ink-2); text-align: right; white-space: nowrap; }
 .card .rest em { font-style: normal; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
@@ -418,7 +424,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
     var f = MORE.full[rid], last = MORE.names.length - 2, rest = [], present = 0;
     for (var i = 0; i < last; i++) {
       if (f[i] > 0) present++;
-      if (f[i] > 0 && TABLE17.indexOf(MORE.names[i]) < 0) rest.push({ name: MORE.names[i], n: f[i] });
+      if (f[i] > 0 && TABLE17.indexOf(MORE.names[i]) < 0) rest.push({ i: i, name: MORE.names[i], n: f[i] });
     }
     rest.sort(function (a, b) { return b.n - a.n; });
     return { named: last, present: present, rest: rest, unstated: f[last], other: f[last + 1] };
@@ -488,7 +494,8 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
       fEthn: 'этнос', fDist: 'аудан мен қала', fDistCity: 'қала ауданы', fShare: 'ел халқынан',
       moreBtn: 'Барлық этностар ▾', lessBtn: 'Тізімді жасыру ▴', restH: 'Қалған этностар', asOf: '2026 жылдың басы',
       fine: function (q) { return 'Бюро кестесінде аталған этностар: ' + q.named + '. Осы өңірде тұратыны: ' + q.present + '. Басқа ұлт өкілдері: ' + num(q.other) + ' адам. Ұлтын көрсетпегендер: ' + num(q.unstated) + ' адам.'; },
-      othBtn: 'Топтағы барлық этностар ▾', othH: 'Топ құрамы', othTap: 'Этносты басып, қай өңірлерде тұратынын көріңіз',
+      othBtn: 'Топтағы барлық этностар ▾', othH: 'Топ құрамы', othTap: 'Этносты басып, оны картадан және өңірлер бойынша көріңіз',
+      mapTap: 'Этносты басып, оны картадан көріңіз', exDot: function (u) { return '● Картада: 1 нүкте = ' + nf.format(u) + ' адам'; },
       othFine: function (n) { return 'Бюро кестесінде он жеті ірі этностан бөлек аталған этностар: ' + n + '. «Басқа ұлт өкілдері» жолын Бюро ашып көрсетпейді; ұлтын көрсетпегендер де осы топқа кіреді.'; },
       distH: 'Аудандар мен қалалар', distCityH: 'Қала аудандары',
       osm: 'Аудан шекаралары: © OpenStreetMap',
@@ -511,7 +518,8 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
       fEthn: 'этносов', fDist: 'районов и городов', fDistCity: 'районов города', fShare: 'населения страны',
       moreBtn: 'Все этносы ▾', lessBtn: 'Свернуть список ▴', restH: 'Остальные этносы', asOf: 'на начало 2026 года',
       fine: function (q) { return 'Этносов, названных в таблице Бюро: ' + q.named + '. Из них живут здесь: ' + q.present + '. Другие национальности: ' + num(q.other) + ' чел. Не указали национальность: ' + num(q.unstated) + ' чел.'; },
-      othBtn: 'Все этносы этой группы ▾', othH: 'Состав группы', othTap: 'Нажмите на этнос, чтобы увидеть, в каких областях он живёт',
+      othBtn: 'Все этносы этой группы ▾', othH: 'Состав группы', othTap: 'Нажмите на этнос, чтобы увидеть его на карте и по областям',
+      mapTap: 'Нажмите на этнос, чтобы увидеть его на карте', exDot: function (u) { return '● На карте: 1 точка = ' + nf.format(u) + ' чел.'; },
       othFine: function (n) { return 'Этносов, которых таблица Бюро называет помимо семнадцати крупных: ' + n + '. Строку «Другие национальности» Бюро не раскрывает; не указавшие национальность тоже входят в эту группу.'; },
       distH: 'Районы и города', distCityH: 'Районы города',
       osm: 'Границы районов: © OpenStreetMap',
@@ -523,7 +531,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
     }
   };
 
-  var state = { lang: 'kk', people: null, region: null, more: false, othOpen: -1, live: false, fc: false, started: false, intro: false, tour: 0, t: T_NOW, playing: false };
+  var state = { lang: 'kk', people: null, region: null, more: false, othOpen: -1, extra: -1, live: false, fc: false, started: false, intro: false, tour: 0, t: T_NOW, playing: false };
   var $ = function (id) { return document.getElementById(id); };
   var t = function () { return T[state.lang]; };
   var nf = new Intl.NumberFormat('ru-RU');
@@ -585,8 +593,9 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
             '<b>' + gname(x.g) + '</b><span>' + num(x.n) + '</span><em>' + pct(x.n / total) + '</em></button></li>';
         }).join('') + '</ol>' +
         '<button type="button" class="btn more" id="more" aria-expanded="' + state.more + '">' + (state.more ? t().lessBtn : t().moreBtn) + '</button>' +
-        (state.more ? '<h3 class="resth">' + t().restH + ' · ' + t().asOf + '</h3><ol class="rest">' + q.rest.map(function (x) {
-          return '<li><b>' + ename(x.name) + '</b><span>' + num(x.n) + '</span><em>' + pct(x.n / r.v[0]) + '</em></li>';
+        (state.more ? '<h3 class="resth">' + t().restH + ' · ' + t().asOf + '</h3><p class="tap">' + t().mapTap + '</p><ol class="rest">' + q.rest.map(function (x) {
+          return '<li><button type="button" data-e="' + x.i + '" aria-pressed="' + (state.extra === x.i) + '"><b>' + ename(x.name) + '</b><span>' + num(x.n) + '</span><em>' + pct(x.n / r.v[0]) + '</em></button>' +
+            (state.extra === x.i && EX ? '<small class="exdot">' + t().exDot(EX.unit) + '</small>' : '') + '</li>';
         }).join('') + '</ol>' : '') +
         '<p class="fine">' + t().fine(q) + '</p>';
       card.classList.add('on'); card.scrollTop = keep;
@@ -618,7 +627,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
   // «Others» for the whole country opens into the list of who is inside it. The list is drawn only when it changes,
   // not with the running numbers, so a click on it is never lost to a redraw.
   function renderOthers(card, g) {
-    var box = card.querySelector('.cext'), k = GROUPS[g].id === 'oth' ? state.lang + '|' + state.more + '|' + state.othOpen : '';
+    var box = card.querySelector('.cext'), k = GROUPS[g].id === 'oth' ? state.lang + '|' + state.more + '|' + state.othOpen + '|' + (EX ? EX.unit : 0) : '';
     if (box.dataset.k === k) return;
     box.dataset.k = k;
     if (!k) { box.innerHTML = ''; return; }
@@ -628,7 +637,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
         return '<li' + (x.nonPeople ? ' class="np"' : '') + '><button type="button" data-e="' + x.i + '" aria-expanded="' + open + '">' +
           '<b>' + ename(x.name) + '</b><span>' + num(x.n) + '</span><em>' + pct(x.n / OTHERS.total) + '</em>' +
           '</button>' +
-          (open ? '<ol class="regs">' + x.regs.map(function (y) {
+          (open && EX ? '<small class="exdot">' + t().exDot(EX.unit) + '</small>' : '') + (open ? '<ol class="regs">' + x.regs.map(function (y) {
             return '<li><b>' + rname(REGIONS[regIndex(y.rid)]) + '</b><span>' + num(y.n) + '</span></li>';
           }).join('') + '</ol>' : '') + '</li>';
       }).join('') + '</ol><p class="fine">' + t().othFine(OTHERS.peoples) + '</p>' : '');
@@ -678,6 +687,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
     side.scrollTop = 0; side.classList.add('on');
   }
   var cardAt = 0;
+  function dotLine() { return EX ? ename(MORE.names[EX.i]) + ': ' + t().dot(EX.unit) + ' · ' + t().asOf : t().dot(Z ? Z.unit : UNIT); }
   function refreshNumbers(now) {
     var Ng = natAt(state.t), total = sum(Ng), w = whenText(state.t), line = '';
     $('nowN').textContent = num(total);
@@ -686,10 +696,10 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
       var d = new Date(), date = d.getDate() + ' ' + (state.lang === 'ru' ? MONTHS_OF_RU : MONTHS.kk)[d.getMonth()] + ' ' + d.getFullYear();
       var clock = two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
       var day = sum(RATE) / 365.25, part = (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400;
-      $('nowL').textContent = date + ', ' + clock + ' · ' + t().estimate + ' · ' + t().dot(Z ? Z.unit : UNIT);
+      $('nowL').textContent = date + ', ' + clock + ' · ' + t().estimate + ' · ' + dotLine();
       w = [clock, date]; line = t().liveLine(day, day * part);
     } else {
-      $('nowL').textContent = w[0] + ' · ' + w[1] + ' · ' + t().dot(Z ? Z.unit : UNIT);
+      $('nowL').textContent = w[0] + ' · ' + w[1] + ' · ' + dotLine();
       if (state.fc) line = t().fcLine(T_MAX);
     }
     $('live').textContent = line;
@@ -803,6 +813,42 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
     };
     for (var i2 = 0; i2 < n; i2++) { P.idx[P.g[i2]].push(i2); P.ph[i2] = rng() * 6.2832; P.bend[i2] = (rng() - 0.5) * 160; }
     return P;
+  }
+  // A people of the table beyond the seventeen, picked from a list: its own dots, region by region, at a unit small
+  // enough for it to be seen (one dot can be one person), over the dimmed map. Figures for the start of 2026.
+  var EX = null, EXC = [255, 211, 110];
+  function makeExtra(i) {
+    var tot = 0, units = [1, 2, 5, 10, 20, 50, 100, 200, 500], unit = units[units.length - 1];
+    REGIONS.forEach(function (r) { tot += MORE.full[r.id][i]; });
+    for (var u = 0; u < units.length; u++) if (tot / units[u] <= 1200) { unit = units[u]; break; }
+    var rng = mulberry(4242 + i), X = [], Y = [], D = [];
+    REGIONS.forEach(function (r, ri) {
+      var n = MORE.full[r.id][i], k = n > 0 ? Math.max(1, Math.round(n / unit)) : 0;
+      if (!samplers[ri]) return;
+      for (var j = 0; j < k; j++) { var p = samplers[ri](rng); X.push(p[0]); Y.push(p[1]); D.push(rng() * 700); }
+    });
+    return { i: i, unit: unit, x: X, y: Y, d: D, t0: performance.now() };
+  }
+  function setExtra(i) {
+    state.extra = i;
+    EX = i >= 0 && samplers.length ? makeExtra(i) : null;
+    renderCard(); paintRegions(); numbersDirty = true;
+  }
+  function drawExtra(now) {
+    if (!EX) return;
+    var k = view.k, n = EX.x.length, base = (n > 600 ? 2.4 : n > 150 ? 3 : 3.6) * scaleK / 2 / k, c = EXC.join(',');
+    for (var pass = 0; pass < 2; pass++) {
+      ctx.fillStyle = 'rgba(' + c + ',' + (pass ? 1 : 0.13) + ')';
+      ctx.beginPath();
+      for (var j = 0; j < n; j++) {
+        var age = now - EX.t0 - EX.d[j];
+        if (age < 0) continue;
+        var u = Math.min(1, age / 450), r = base * (pass ? 1 + 1.2 * (1 - u) * (u < 1 ? 1 : 0) : 3.6) * (u < 1 ? u : 1);
+        var x = EX.x[j] + Math.sin(now * 0.0007 + j) * 0.5 / k, y = EX.y[j] + Math.cos(now * 0.0006 + j * 1.7) * 0.5 / k;
+        ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832);
+      }
+      ctx.fill();
+    }
   }
   function build() {
     W = window.innerWidth; H = window.innerHeight;
@@ -923,6 +969,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
       };
     });
     A = makePool(REGIONS.map(function (r, i) { return regPlace(i); }), UNIT, 20210901);
+    if (state.extra >= 0) EX = makeExtra(state.extra);
     paintMapText(); paintRegions();
 
     svg.selectAll('.reg, .ring')
@@ -950,6 +997,17 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
   }
   function paintRegions() {
     var g = state.people, max = 1;
+    if (EX) {
+      var emax = Math.max.apply(null, REGIONS.map(function (r) { return MORE.full[r.id][EX.i]; }).concat([1]));
+      document.querySelectorAll('#map .reg, #map .ring').forEach(function (n) {
+        var ri = regIndex(n.getAttribute('data-id'));
+        n.style.fill = rgb(EXC);
+        n.style.fillOpacity = (0.26 * MORE.full[REGIONS[ri].id][EX.i] / emax).toFixed(3);
+        n.classList.toggle('zr', state.region === ri);
+      });
+      $('map').classList.toggle('zoomed', state.region != null);
+      return;
+    }
     if (g != null) max = REGIONS.reduce(function (m, r) { return Math.max(m, r.v[g + 1]); }, 1);
     document.querySelectorAll('#map .reg, #map .ring').forEach(function (n) {
       var ri = regIndex(n.getAttribute('data-id')), r = REGIONS[ri];
@@ -997,7 +1055,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
   function showTip(id, ev) {
     var ri = regIndex(id), r = REGIONS[ri], tip = $('tip'), g = state.people, Ng = natAt(state.t), total = 0;
     for (var i = 0; i < NG; i++) total += Ng[i] * share(i, ri);
-    tip.innerHTML = '<b>' + rname(r) + '</b>' + (g == null
+    tip.innerHTML = '<b>' + rname(r) + '</b>' + (EX ? '<span>' + ename(MORE.names[EX.i]) + ': ' + num(MORE.full[r.id][EX.i]) + ' · ' + t().asOf + '</span>' : g == null
       ? '<span>' + t().pop + ': ' + about() + num(total) + '</span>'
       : '<span>' + gname(g) + ': ' + about() + num(Ng[g] * share(g, ri)) + ' · ' + pct(Ng[g] * share(g, ri) / total) + '</span>');
     tip.hidden = false;
@@ -1023,6 +1081,9 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
       Z.instant = true; Z.region = ri; zAlpha = 0;
     }
     $('tip').hidden = true;
+    // Back to the whole country, a small people stays on the map only while the list it was picked from is there.
+    if (state.region == null && state.extra >= 0 && !(state.people != null && GROUPS[state.people].id === 'oth' && state.more)) { state.othOpen = -1; state.extra = -1; EX = null; }
+    if (state.region == null && state.extra >= 0) state.othOpen = state.extra;
     renderCard(); paintRegions(); numbersDirty = true;
   }
   function stepView() {
@@ -1044,6 +1105,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
 
   function target(g) {
     var sel = state.people, n = A ? A.idx[g].length : 0, zoom = state.region != null ? 1.12 : 1;
+    if (EX) return { c: DIM, a: 0.1, s: 1.3 };
     if (sel == null) {
       if (g === 0) return { c: CG[g], a: 0.55, s: 1.5 * zoom };
       if (g === 1 || g === NG - 1) return { c: CG[g], a: 0.6, s: 1.5 * zoom };
@@ -1177,6 +1239,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
     ctx.globalCompositeOperation = 'lighter';
     draw(A, now, aMul, Z ? Z.region : -1);
     if (Z) draw(Z, now, zAlpha, -1);
+    drawExtra(now);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     drawPopups(now);
@@ -1245,6 +1308,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
 
   function select(g) {
     state.people = g;
+    if (state.extra >= 0) { state.othOpen = -1; state.extra = -1; EX = null; numbersDirty = true; }
     document.querySelectorAll('#dock .chip').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.g === (g == null ? 'all' : String(g))));
     });
@@ -1280,7 +1344,11 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
     else if (b.id === 'replay') play();
     else if (b.id === 'back') zoomTo(null);
     else if (b.id === 'more') { state.more = !state.more; renderCard(); }
-    else if (b.dataset.e != null) { var e = Number(b.dataset.e); state.othOpen = state.othOpen === e ? -1 : e; renderCard(); }
+    else if (b.dataset.e != null) {
+      var e = Number(b.dataset.e), on = state.extra !== e;
+      if (state.region == null) state.othOpen = on ? e : -1;
+      setExtra(on ? e : -1);
+    }
     else if (b.id === 'home') { stopTour(); if (state.region !== regIndex(HOME)) zoomTo(regIndex(HOME)); else zoomTo(null); }
     else if (b.id === 'full') {
       var root = document.documentElement, failed = function () { note(t().fullFail, b); };
