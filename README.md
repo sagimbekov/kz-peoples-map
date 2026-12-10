@@ -8,6 +8,15 @@ Page: https://sagimbekov.github.io/kz-peoples-map/
 
 Everything in `site/` is the page. A push to `main` that touches `site/` runs `.github/workflows/pages.yml`, which puts the folder on GitHub Pages. To change the map, edit the files in `site/` and push.
 
+## Stories of peoples
+
+Pick a people that has a story (for now the Uyghurs) and its card gets a button that opens a long page over the map: how the people came to Kazakhstan, with a map that changes as you scroll, a chart of the censuses, dates, photos and sources. The address `#story-uyg` opens it directly.
+
+- `site/story.js` and `site/story.css` draw any story; `site/stories/<id>.js` holds one story's text in Kazakh and Russian, its map steps and its sources.
+- To add a people, write `site/stories/<id>.js` like `stories/uyg.js` and add the id to `REG` at the top of `story.js`.
+- `site/stories/geo-east.js`: country outlines for the story maps, Natural Earth 1:50m via world-atlas (public domain), clipped and simplified.
+- Photos in `site/stories/img/` are from Wikimedia Commons; their authors and licences are listed at the end of each story.
+
 ## Data and borders
 
 - Population by people, region and district at the start of 2026: Bureau of National Statistics of Kazakhstan, table Т-18-08-Г (stat.gov.kz).
