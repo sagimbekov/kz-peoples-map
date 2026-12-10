@@ -103,7 +103,7 @@
     if (s.type === 'map') {
       return '<section class="st-map" data-s="' + si + '"><div class="st-pin"><svg class="st-svg" aria-hidden="true"></svg><div class="st-year"><b></b></div>' + h + '</div>' +
         '<div class="st-steps">' + s.steps.map(function (st, i) {
-          return '<article class="st-step" data-i="' + i + '"><p class="st-y">' + esc(tx(st.year, c)) + '</p><h3>' + esc(tx(st.h, c)) + '</h3><p>' + esc(tx(st.p, c)) + '</p></article>';
+          return '<article class="st-step" data-i="' + i + '"><div class="st-cardin"><p class="st-y">' + esc(tx(st.year, c)) + '</p><h3>' + esc(tx(st.h, c)) + '</h3><p>' + esc(tx(st.p, c)) + '</p></div></article>';
         }).join('') + '</div></section>';
     }
     if (s.type === 'scripts') {
@@ -117,8 +117,8 @@
           return '<li data-i="' + i + '"><i></i><span>' + esc(tx(st.era, c)) + '</span></li>';
         }).join('') + '</ol></div>' +
         '<div class="st-steps">' + s.steps.map(function (st, i) {
-          return '<article class="st-step" data-i="' + i + '"><p class="st-y">' + esc(tx(st.era, c)) + '</p><h3>' + esc(tx(st.name, c)) + '</h3><p>' + esc(tx(st.p, c)) + '</p>' +
-            (st.tree ? '<ol class="st-tree">' + st.tree.map(function (x) { return '<li>' + esc(tx(x, c)) + '</li>'; }).join('') + '</ol>' : '') + '</article>';
+          return '<article class="st-step" data-i="' + i + '"><div class="st-cardin"><p class="st-y">' + esc(tx(st.era, c)) + '</p><h3>' + esc(tx(st.name, c)) + '</h3><p>' + esc(tx(st.p, c)) + '</p>' +
+            (st.tree ? '<ol class="st-tree">' + st.tree.map(function (x) { return '<li>' + esc(tx(x, c)) + '</li>'; }).join('') + '</ol>' : '') + '</div></article>';
         }).join('') + '</div></section>';
     }
     if (s.type === 'chart') {
@@ -341,12 +341,13 @@
     draw();
     return {
       scroll: function (vh) {
-        var best = 0, narrow = window.innerWidth < 760;
+        // Each step is a screen-tall slot whose card stays pinned while the slot passes; the step whose slot
+        // holds the middle of the screen is the one shown, and a card on its way out fades.
+        var best = 0;
         steps.forEach(function (n, j) {
-          var top = n.getBoundingClientRect().top;
-          if (top < vh * (narrow ? 0.8 : 0.62)) best = j;
-          // on a phone a card that has risen over the picture fades away
-          n.classList.toggle('up', narrow && top < vh * 0.42);
+          var r = n.getBoundingClientRect();
+          if (r.top < vh * 0.5) best = j;
+          n.classList.toggle('up', r.bottom < vh * 0.5);
         });
         setStep(best);
       },
@@ -376,12 +377,13 @@
     }
     return {
       scroll: function (vh) {
-        var best = 0, narrow = window.innerWidth < 760;
+        // Each step is a screen-tall slot whose card stays pinned while the slot passes; the step whose slot
+        // holds the middle of the screen is the one shown, and a card on its way out fades.
+        var best = 0;
         steps.forEach(function (n, j) {
-          var top = n.getBoundingClientRect().top;
-          if (top < vh * (narrow ? 0.8 : 0.62)) best = j;
-          // on a phone a card that has risen over the picture fades away
-          n.classList.toggle('up', narrow && top < vh * 0.42);
+          var r = n.getBoundingClientRect();
+          if (r.top < vh * 0.5) best = j;
+          n.classList.toggle('up', r.bottom < vh * 0.5);
         });
         setStep(best);
       },
