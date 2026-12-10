@@ -23,7 +23,7 @@
 .st-btn:hover { border-color: rgb(var(--c)); color: #fff; }
 .st-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: rgba(2, 16, 23, .7); backdrop-filter: blur(8px); }
 .st-seg button { border: 0; background: transparent; padding: 7px 12px; cursor: pointer; font-weight: 500; color: var(--ink-2); }
-.st-seg button[aria-pressed="true"] { background: rgb(var(--c)); color: #1d0405; }
+.st-seg button[aria-pressed="true"] { background: rgb(var(--c)); color: #02131b; }
 .story :where(button, a):focus-visible { outline: 2px solid rgb(var(--c)); outline-offset: 2px; }
 .story a { color: inherit; }
 
