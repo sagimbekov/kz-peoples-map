@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Бір шаңырақ астында</title>
 <meta name="description" content="An animated full-screen map of the peoples of Kazakhstan. It opens with a title in Kazakh and a population counter, then thousands of coloured dots, one per thousand people, fly onto the map. Pick a people in the bottom row, click a region to zoom into it and read its composition, or drag the time bar to watch dots arrive and leave as the years change. A motion sketch in Kazakh and Russian on a dark stage.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Montserrat:wght@500;700&display=swap">
 <link rel="stylesheet" href="story.css?v=dev">
 <style>
 /* Layout: one full-screen night stage. The intro sits in the middle, the peoples are a dock at the bottom, the time bar rides above the dock, the map takes the room between the header and the time bar. A single dark look by choice. */
@@ -16,7 +16,8 @@
   --line: rgba(160, 215, 230, .26); --line-strong: rgba(190, 230, 242, .62);
   --glass: rgba(5, 30, 41, .8);
   --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Unbounded", "Golos Text", system-ui, sans-serif;
+  /* Montserrat has every Kazakh letter (Unbounded had no ә ғ қ ң ө ұ ү һ); only 500 and 700 are loaded, so 400 draws as 500 and 600 as 700 */
+  --font-display: "Montserrat", "Golos Text", system-ui, sans-serif;
   --dock: 140px;
   color-scheme: dark;
 }
@@ -1388,7 +1389,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
   }
   var sample = 'Бір шаңырақ астында Қазақстан ұйғыр өзбек әзербайжан 0123456789 Salom';
   if (document.fonts && document.fonts.load) {
-    Promise.all(['600 32px "Unbounded"', '400 32px "Unbounded"', '400 15px "Golos Text"', '500 15px "Golos Text"', '600 15px "Golos Text"']
+    Promise.all(['700 32px "Montserrat"', '500 32px "Montserrat"', '400 15px "Golos Text"', '500 15px "Golos Text"', '600 15px "Golos Text"']
       .map(function (f) { return document.fonts.load(f, sample); }))
       .then(function () { return document.fonts.ready; }).then(boot, boot);
     setTimeout(boot, 7000);
