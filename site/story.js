@@ -64,7 +64,8 @@
   function credit(S, key) {
     var c = S.credits[key];
     if (!c) return '';
-    return '<p class="st-credit">' + esc(c.author) + ' · <a href="' + esc(c.page) + '" target="_blank" rel="noopener">' + esc(c.license) + '</a></p>';
+    // A credit without a license links the site the photo came from (c.site) instead.
+    return '<p class="st-credit">' + (c.author ? esc(c.author) + ' · ' : '') + '<a href="' + esc(c.page) + '" target="_blank" rel="noopener">' + esc(c.license || c.site) + '</a></p>';
   }
   function src(i) { return /^https?:/.test(i) ? i : 'stories/' + i; }
   // a photo, over a glow of the people's colour that shows while it loads or if it cannot
@@ -85,7 +86,7 @@
       }).join('') + '</ol>' +
       (Object.keys(S.credits).length ? '<h3>' + u.photos + '</h3><ol class="st-src">' + Object.keys(S.credits).map(function (k) {
         var x = S.credits[k];
-        return '<li>' + esc(tx(x.title, c)) + ': ' + esc(x.author) + ', <a href="' + esc(x.page) + '" target="_blank" rel="noopener">' + esc(x.license) + '</a>, Wikimedia Commons</li>';
+        return '<li>' + esc(tx(x.title, c)) + ': ' + (x.author ? esc(x.author) + ', ' : '') + '<a href="' + esc(x.page) + '" target="_blank" rel="noopener">' + esc(x.license || x.site) + '</a>' + (x.license ? ', Wikimedia Commons' : '') + '</li>';
       }).join('') + '</ol>' : '') + '</footer>';
     cur.sc.innerHTML = html;
     cur.top.querySelector('.st-back').textContent = u.back;

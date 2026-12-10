@@ -60,7 +60,7 @@
       note: { kk: '1959–1970 жылдары саны екі есе өсті', ru: 'За 1959–1970 годы число выросло вдвое' },
       bars: { kk: 'Бүгін қайда тұрады', ru: 'Где живут сегодня' },
       other: { kk: 'Басқа өңірлер', ru: 'Другие регионы' } },
-    { type: 'photo', id: 'mosque', img: 'img/zharkent-mosque-2.jpg', credit: 'mosque',
+    { type: 'photo', id: 'mosque', img: 'img/zharkent-mosque-oq.jpg', credit: 'mosque',
       h: { kk: 'Бір шегесіз мешіт', ru: 'Мечеть без единого гвоздя' },
       p: { kk: 'Жаркент мешіті 1892–1895 жылдары қоныс аударушылар жинаған қаражатқа салынды. Қаржыны көпес Уәли Ахун Юлдашев жинап, құрылысты қытай шебері Хон Пик ұйғыр ұсталарымен бірге жүргізді. Ғимарат Тянь-Шань шыршасынан жасалған 122 ағаш тірекке тұр, бағаналарда бірде-бір шеге жоқ. 1910 жылғы жер сілкінісінде мұнаралары құлағанымен, мешіт аман қалды.',
         ru: 'Жаркентскую мечеть построили в 1892–1895 годах на деньги, собранные переселенцами. Сбор возглавил купец Вали Ахун Юлдашев, строил китайский мастер Хон Пик вместе с уйгурскими мастерами. Здание стоит на 122 деревянных опорах из тянь-шаньской ели, а в колоннах нет ни одного гвоздя. Землетрясение 1910 года обрушило башенки, но сама мечеть устояла.' } },
@@ -174,12 +174,12 @@
     ['alm', 'Талгарский район', 'talgar', { kk: 'Талғар ауданы', ru: 'Талгарский р-н' }]],
   home: ['ala', 'alm', 'zhe'], // the regions where most live, for {share}
   dist: { uydist: ['alm', 'Уйгурский район'], panf: ['zhe', 'Панфиловский район'] },
-  // Photographs: Wikimedia Commons, copies in stories/img/ resized to 1600 px. A full address would be shown from Commons itself.
+  // Photographs: copies in stories/img/ resized to 1600 px. hero is from Wikimedia Commons; mosque is from oq.gov.kz, chosen by the site owner.
   credits: {
     hero: { title: { kk: 'Жаркент мешітінің басты қақпасы', ru: 'Главные ворота Жаркентской мечети' }, author: 'Yakov Fedorov', license: 'CC BY-SA 3.0',
       page: 'https://commons.wikimedia.org/wiki/File:Zharkent_Mosque_1.jpg' },
-    mosque: { title: { kk: 'Жаркент мешіті', ru: 'Жаркентская мечеть' }, author: 'Yakov Fedorov', license: 'CC BY-SA 3.0',
-      page: 'https://commons.wikimedia.org/wiki/File:Zharkent_Mosque_2.jpg' }
+    mosque: { title: { kk: 'Жаркент мешіті', ru: 'Жаркентская мечеть' }, author: '', site: 'oq.gov.kz',
+      page: 'https://oq.gov.kz/storage/abai/topics/gallery/kFlWMBXy6dSh0GzHVnQZrbJGh1etND0MZv8thjg5.jpeg' }
   },
   sources: [
     { t: 'Бюро национальной статистики РК. Численность населения по отдельным этносам на начало 2026 г., табл. Т-18-08-Г', url: 'https://stat.gov.kz/' },
