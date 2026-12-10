@@ -200,7 +200,7 @@
 .st-stage { position: absolute; left: min(42vw, 470px); right: 30px; top: 0; bottom: 70px; display: grid; place-items: center; }
 .st-word { grid-area: 1 / 1; font: 600 clamp(3.4rem, 10vw, 9rem)/1 var(--font-display); color: #fff; white-space: nowrap; text-shadow: 0 0 50px rgba(var(--c), .55); pointer-events: none; }
 .st-word.rtl { font-family: "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", serif; font-weight: 700; font-size: clamp(3.8rem, 11vw, 10rem); line-height: 1.4; }
-.st-word.ttb { writing-mode: vertical-lr; text-orientation: upright; letter-spacing: -.08em; font-size: clamp(2.8rem, 8vw, 6.4rem); font-family: var(--font-body); font-style: italic; }
+.st-word.ttb { display: flex; flex-direction: column; align-items: center; gap: .02em; font-size: clamp(2.6rem, 7vh, 4.6rem); line-height: 1; font-family: var(--font-body); font-weight: 500; }
 .st-word span { display: inline-block; opacity: 0; filter: blur(12px); transition: opacity .5s ease, filter .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
 .st-word.ltr span { transform: translateX(-24px); }
 .st-word.ttb span { transform: translateY(-28px); }
@@ -229,5 +229,6 @@
   .st-scr-sub { display: none; }
   .st-stage { left: 0; right: 0; top: 90px; bottom: 52%; }
   .st-rail { display: none; }
-  .st-dir { bottom: 0; font-size: 22px; }
+  .st-dir { bottom: -8px; font-size: 22px; }
+  .st-word.ttb { font-size: 5vh; }
 }

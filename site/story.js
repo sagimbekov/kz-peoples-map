@@ -7,6 +7,9 @@
   // The peoples that have a story: the file, and the words on the button of the people's card.
   var REG = { uyg: { src: 'stories/uyg.js', cta: { kk: 'Ұйғырлар тарихы', ru: 'История уйгуров' } } };
   var GEO_SRC = 'stories/geo-east.js';
+  // The page's own files carry ?v=<commit> (set when the site is published), so a new version is fetched at once
+  // instead of a cached old one; the story files get the same mark.
+  var V = (function () { var s = document.currentScript, m = s && /[?&]v=([^&]+)/.exec(s.src); return m ? m[1] : ''; })();
   var UI = {
     kk: { back: '← Картаға', backEnd: '← Картаға оралу', sources: 'Дереккөздер', photos: 'Фотосуреттер',
       loading: 'Жүктелуде…', fail: 'Тарих жүктелмеді. Қайталап көріңіз.', step: 'қадам', census: 'санақ', official: '2026, ресми дерек' },
@@ -24,7 +27,7 @@
   function load(src) {
     if (!loaded[src]) loaded[src] = new Promise(function (ok, no) {
       var s = document.createElement('script');
-      s.src = src; s.onload = ok; s.onerror = function () { delete loaded[src]; no(new Error(src)); };
+      s.src = src + (V ? '?v=' + V : ''); s.onload = ok; s.onerror = function () { delete loaded[src]; no(new Error(src)); };
       document.head.appendChild(s);
     });
     return loaded[src];
