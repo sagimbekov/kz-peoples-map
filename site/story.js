@@ -5,8 +5,23 @@
 (function () {
   'use strict';
   // The peoples that have a story: the file, and the words on the button of the people's card.
-  var REG = { uyg: { src: 'stories/uyg.js', cta: { kk: 'Ұйғырлар тарихы', ru: 'История уйгуров' } } };
-  var GEO_SRC = 'stories/geo-east.js';
+  var REG = {
+    kaz: { kk: 'Қазақтар тарихы', ru: 'История казахов' },
+    rus: { kk: 'Орыстар тарихы', ru: 'История русских' },
+    uzb: { kk: 'Өзбектер тарихы', ru: 'История узбеков' },
+    ukr: { kk: 'Украиндар тарихы', ru: 'История украинцев' },
+    uyg: { kk: 'Ұйғырлар тарихы', ru: 'История уйгуров' },
+    ger: { kk: 'Немістер тарихы', ru: 'История немцев' },
+    tat: { kk: 'Татарлар тарихы', ru: 'История татар' },
+    aze: { kk: 'Әзербайжандар тарихы', ru: 'История азербайджанцев' },
+    kor: { kk: 'Корейлер тарихы', ru: 'История корейцев' },
+    tur: { kk: 'Түріктер тарихы', ru: 'История турок' },
+    dun: { kk: 'Дүңгендер тарихы', ru: 'История дунган' }
+  };
+  Object.keys(REG).forEach(function (id) { REG[id] = { src: 'stories/' + id + '.js', cta: REG[id] }; });
+  // Outlines for the story maps: the east (Central Asia and western China) or, for a story whose map reaches
+  // Europe, the Caucasus or the Pacific (S.geo === 'wide'), the wide one.
+  var GEOS = { east: { src: 'stories/geo-east.js', v: 'KZ_STORY_GEO' }, wide: { src: 'stories/geo-wide.js', v: 'KZ_STORY_GEO_WIDE' } };
   // The page's own files carry ?v=<commit> (set when the site is published), so a new version is fetched at once
   // instead of a cached old one; the story files get the same mark.
   var V = (function () { var s = document.currentScript, m = s && /[?&]v=([^&]+)/.exec(s.src); return m ? m[1] : ''; })();
@@ -47,7 +62,7 @@
   function context(S, o) {
     var d = o.data, gi = d.gi, col = gi + 1, nat = d.nat[col], home = 0;
     (S.home || []).forEach(function (rid) { home += d.regions[rid][col]; });
-    var ctx = { now: num(nat), share: pct(home / nat), rank: tx(S.rank, { lang: o.lang, ctx: {} }) };
+    var ctx = { now: num(nat), share: pct(home / nat), ofall: pct(nat / d.nat[0]), rank: tx(S.rank, { lang: o.lang, ctx: {} }) };
     Object.keys(S.dist || {}).forEach(function (k) {
       var row = district(d, S.dist[k][0], S.dist[k][1]);
       ctx[k] = row ? pct(row[gi + 2] / row[1]) : '—';
@@ -69,11 +84,13 @@
   }
   function src(i) { return /^https?:/.test(i) ? i : 'stories/' + i; }
   // a photo, over a glow of the people's colour that shows while it loads or if it cannot
-  function bg(i) { return 'background-image:url(\'' + src(i) + '\'),radial-gradient(90% 70% at 70% 30%,rgba(var(--c),.28),transparent 60%),linear-gradient(160deg,#0d3340,#03141b)'; }
+  function bg(i) { return 'background-image:' + (i ? 'url(\'' + src(i) + '\'),' : '') + 'radial-gradient(90% 70% at 70% 30%,rgba(var(--c),.28),transparent 60%),linear-gradient(160deg,#0d3340,#03141b)'; }
   function render() {
     var S = cur.S, c = { lang: cur.o.lang, ctx: cur.ctx }, u = UI[c.lang], H = S.hero, html = '';
     var words = tx(H.title, c).split(' ');
-    html += '<header class="st-hero"><div class="st-hero-img" style="' + bg(H.img) + '"></div><div class="st-shade"></div>' +
+    // A hero without a photo shows a word in large letters instead (H.art: the people's name in its own script).
+    html += '<header class="st-hero"><div class="st-hero-img' + (H.img ? '' : ' st-hero-art') + '" style="' + bg(H.img) + '">' +
+      (H.img ? '' : '<span' + (H.rtl ? ' dir="rtl"' : '') + '>' + esc(H.art || '') + '</span>') + '</div><div class="st-shade"></div>' +
       '<div class="st-hero-txt"><p class="st-kicker">' + esc(tx(H.kicker, c)) + '</p><h1>' + words.map(function (w, i) {
         return '<span class="w" style="--i:' + i + '"><span>' + esc(w) + '</span></span>';
       }).join(' ') + '</h1><p class="st-lede">' + esc(tx(H.lede, c)) + '</p></div>' +
@@ -113,7 +130,7 @@
           var letters = st.mode === 'rtl' ? '<span class="whole">' + esc(st.word) + '</span>' : Array.from(st.word).map(function (ch, j) {
             return '<span style="--k:' + j + '">' + esc(ch) + '</span>';
           }).join('');
-          return '<div class="st-word ' + st.mode + '" data-i="' + i + '"' + (st.mode === 'rtl' ? ' dir="rtl"' : '') + '>' + letters + '</div>';
+          return '<div class="st-word ' + st.mode + '" data-i="' + i + '" style="--n:' + Array.from(st.word).length + '"' + (st.mode === 'rtl' ? ' dir="rtl"' : '') + '>' + letters + '</div>';
         }).join('') + '<div class="st-dir"></div></div><ol class="st-rail">' + s.steps.map(function (st, i) {
           return '<li data-i="' + i + '"><i></i><span>' + esc(tx(st.era, c)) + '</span></li>';
         }).join('') + '</ol></div>' +
@@ -209,7 +226,7 @@
 
   /* ---------- the pinned map ---------- */
   function makeMap(node, sec) {
-    var S = cur.S, svgEl = node.querySelector('svg'), d3 = window.d3, G = window.KZ_STORY_GEO;
+    var S = cur.S, svgEl = node.querySelector('svg'), d3 = window.d3, G = window[GEOS[S.geo || 'east'].v];
     var steps = node.querySelectorAll('.st-step'), yearEl = node.querySelector('.st-year b'), lang = cur.o.lang;
     var W = 0, H = 0, proj, svg, world, active = -1, view = { k: 1, x: 0, y: 0 }, from = null, to = null, t0 = 0, raf = 0, flows = [];
     var col = 'rgb(' + cur.o.color.join(',') + ')';
@@ -224,7 +241,9 @@
     }
     function box(b) { return { type: 'MultiPoint', coordinates: [b[0], [b[1][0], b[0][1]], b[1], [b[0][0], b[1][1]]] }; }
     function viewOf(st) {
-      var a = proj([st.view[0][0], st.view[1][1]]), b = proj([st.view[1][0], st.view[0][1]]);
+      // a step with today's circles gets room around its box, so the largest circles and their labels stay in view
+      var v = st.view, px = st.today ? (v[1][0] - v[0][0]) * 0.12 : 0, py = st.today ? (v[1][1] - v[0][1]) * 0.12 : 0;
+      var a = proj([v[0][0] - px, v[1][1] + py]), b = proj([v[1][0] + px, v[0][1] - py]);
       var narrow = W < 760, left = narrow ? 84 : Math.min(W * 0.42, 460), right = W - (narrow ? 64 : 30), top = narrow ? 130 : 70, bottom = H - (narrow ? H * 0.4 : 40);
       var k = Math.min((right - left) / (b[0] - a[0]), (bottom - top) / (b[1] - a[1]));
       return { k: k, x: (left + right) / 2 - k * (a[0] + b[0]) / 2, y: (top + bottom) / 2 - k * (a[1] + b[1]) / 2 };
@@ -403,18 +422,19 @@
       var max = Math.max.apply(null, pts.map(function (p) { return p[1]; }));
       var y = function (n) { return H - m.b - n / (max * 1.12) * (H - m.t - m.b); };
       var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1); }).join('');
-      var area = line + 'L' + x(2026).toFixed(1) + ',' + (H - m.b) + 'L' + x(1926).toFixed(1) + ',' + (H - m.b) + 'Z';
+      var area = line + 'L' + x(pts[pts.length - 1][0]).toFixed(1) + ',' + (H - m.b) + 'L' + x(pts[0][0]).toFixed(1) + ',' + (H - m.b) + 'Z';
       var html = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' +
         '<defs><linearGradient id="st-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".35"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient>' +
         '<clipPath id="st-clip"><rect class="st-cliprect" x="0" y="0" width="0" height="' + H + '"/></clipPath></defs>' +
         '<line class="st-axis" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (H - m.b) + '" y2="' + (H - m.b) + '"/>' +
         '<g clip-path="url(#st-clip)"><path d="' + area + '" fill="url(#st-area)"/><path class="st-line" d="' + line + '" stroke="' + col + '"/></g>';
-      // the doubling of 1959–1970
-      var a = pts.filter(function (p) { return p[0] === 1959; })[0], b = pts.filter(function (p) { return p[0] === 1970; })[0];
-      if (a && b) {
-        var ny = y(a[1]) + 22;
-        html += '<g class="st-note" data-at="1970"><line x1="' + x(1959) + '" x2="' + x(1970) + '" y1="' + ny + '" y2="' + ny + '"/>' +
-          '<text x="' + Math.max(m.l, Math.min(x(1959), W - m.r - tx(sec.note, c).length * 6.8)) + '" y="' + (ny + 17) + '">' + esc(tx(sec.note, c)) + '</text></g>';
+      // a note under one stretch of the line (sec.span, [from, to] census years; 1959–1970 if not given)
+      var span = sec.span || [1959, 1970];
+      var a = pts.filter(function (p) { return p[0] === span[0]; })[0], b = pts.filter(function (p) { return p[0] === span[1]; })[0];
+      if (a && b && sec.note) {
+        var ny = H - m.b - 26; // just above the axis, clear of the points and their numbers
+        html += '<g class="st-note" data-at="' + span[1] + '"><line x1="' + x(span[0]) + '" x2="' + x(span[1]) + '" y1="' + ny + '" y2="' + ny + '"/>' +
+          '<text x="' + Math.max(m.l, Math.min(x(span[0]), W - m.r - tx(sec.note, c).length * 6.8)) + '" y="' + (ny + 17) + '">' + esc(tx(sec.note, c)) + '</text></g>';
       }
       pts.forEach(function (p, i) {
         var last = i === pts.length - 1, lx = x(p[0]), anchor = i === 0 ? 'start' : last ? 'end' : 'middle';
@@ -491,7 +511,9 @@
     });
     el.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ev.stopPropagation(); o.onClose ? o.onClose() : close(); } });
     cur.sc.addEventListener('scroll', onScroll, { passive: true });
-    Promise.all([load(REG[id].src), load(GEO_SRC)]).then(function () {
+    load(REG[id].src).then(function () {
+      return load(GEOS[window.KZ_STORIES[id].geo || 'east'].src);
+    }).then(function () {
       if (cur !== me) return;
       cur.S = window.KZ_STORIES[id]; cur.ctx = context(cur.S, o);
       render();
