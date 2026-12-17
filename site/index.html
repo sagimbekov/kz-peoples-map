@@ -1402,6 +1402,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
   function openStory(g, btn) {
     if (g == null || !window.KZStory || !window.KZStory.has(GROUPS[g].id)) return;
     var id = GROUPS[g].id, q = btn ? btn.getBoundingClientRect() : null;
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'story-' + id, title: 'Story: ' + GROUPS[g].en, event: true });
     stopTour(); setPlaying(false); $('tip').hidden = true;
     window.KZStory.open(id, {
       lang: state.lang, color: CG[g],
@@ -1467,5 +1468,7 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
   } else boot();
 })();
 </script>
+<!-- Visit counter: GoatCounter, no cookies. Opening a story and downloading a passport are counted as events. -->
+<script data-goatcounter="https://sagimbekov.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -536,6 +536,13 @@ footer { padding: 26px 0 50px; color: var(--ink-2); font-size: 13px; border-top:
     if (!b) return;
     if (b.getAttribute('data-act') === 'print') window.print(); else pick(null, false);
   });
+  // Visit counter: a passport downloaded or printed is an event named after its file.
+  $('passport').addEventListener('click', function (e) {
+    var a = e.target.closest('a[download], [data-act="print"]');
+    if (!a || !window.goatcounter || !window.goatcounter.count) return;
+    var name = a.hasAttribute('download') ? a.getAttribute('href').replace(/^pdf\//, '') : 'print-' + (sel === null ? 'region' : SLUG[ROWS[sel][0]]) + '-' + lang;
+    window.goatcounter.count({ path: name, title: 'Zhetysu passport', event: true });
+  });
   Array.prototype.forEach.call(document.querySelectorAll('.lang button'), function (b) {
     b.addEventListener('click', function () {
       lang = b.getAttribute('data-lang');
@@ -551,5 +558,7 @@ footer { padding: 26px 0 50px; color: var(--ink-2); font-size: 13px; border-top:
   drawAll();
 })();
 </script>
+<!-- Visit counter: GoatCounter, no cookies. Opening a story and downloading a passport are counted as events. -->
+<script data-goatcounter="https://sagimbekov.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
