@@ -588,6 +588,9 @@ body.fc .head .now b, body.fc .head .live { color: var(--fc); }
         '<div class="facts"><div><b>' + q.present + (q.other > 0 ? '+' : '') + '</b><span>' + t().fEthn + '</span></div>' +
         '<div><b>' + MORE.districts[r.id].length + '</b><span>' + (r.city ? t().fDistCity : t().fDist) + '</span></div>' +
         '<div><b>' + pct(r.v[0] / NAT26[0]) + '</b><span>' + t().fShare + '</span></div></div>' +
+        // The home region has a page of its own (zhetisu/): district passports, official figures only.
+        (r.id === HOME ? '<a class="storybtn regpage" href="zhetisu/' + (state.lang === 'ru' ? '?lang=ru' : '') + '" style="--c:255,201,60;text-decoration:none"><span>' +
+          (state.lang === 'ru' ? 'Подробная страница области<small>Паспорта районов, PDF, источники</small>' : 'Облыстың толық беті<small>Аудан паспорттары, PDF, дереккөздер</small>') + '</span><b>→</b></a>' : '') +
         '<h3>' + t().comp + '</h3><ol class="comp">' + rows.filter(function (x) { return x.n >= 1; }).map(function (x) {
           return '<li><button type="button" data-g="' + x.g + '" aria-pressed="' + (g === x.g) + '"><i style="background:' + rgb(CG[x.g]) + '"></i>' +
             '<b>' + gname(x.g) + '</b><span>' + num(x.n) + '</span><em>' + pct(x.n / total) + '</em></button></li>';
