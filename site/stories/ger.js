@@ -4,7 +4,7 @@
 (window.KZ_STORIES = window.KZ_STORIES || {}).ger = {
   id: 'ger', geo: 'wide',
   hero: {
-    art: 'Deutsche',
+    img: 'img/ger.jpg', credit: 'hero',
     kicker: { kk: 'Халық тарихы · Немістер', ru: 'История народа · Немцы' },
     title: { kk: 'Еділден далаға', ru: 'С Волги в степь' },
     lede: {
@@ -123,7 +123,10 @@
     ['nkz', null, 'petropavl', { kk: 'Солтүстік Қазақстан обл.', ru: 'Северо-Казахстанская обл.' }]],
   home: ['kar', 'kos', 'akm', 'pav', 'nkz'],
   dist: { tay: ['nkz', 'Тайыншинский район'] },
-  credits: {},
+  credits: {
+    hero: { title: { kk: 'Қарағандыдағы Фатима Бибі Мариям соборы', ru: 'Собор Девы Марии Фатимской в Караганде' }, author: 'Nikolai Bulykin', license: 'CC BY-SA 4.0',
+      page: 'https://commons.wikimedia.org/wiki/File:Караганда,_Собор_Пресвятой_Девы_Марии_Фатимской.jpg' }
+  },
   sources: [
     { t: 'Бюро национальной статистики РК. Численность населения по отдельным этносам на начало 2026 г., табл. Т-18-08-Г', url: 'https://stat.gov.kz/' },
     { t: 'Germans in Kazakhstan — Wikipedia', url: 'https://en.wikipedia.org/wiki/Germans_in_Kazakhstan' },

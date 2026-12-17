@@ -4,7 +4,7 @@
 (window.KZ_STORIES = window.KZ_STORIES || {}).tur = {
   id: 'tur', geo: 'wide',
   hero: {
-    art: 'Ahıska',
+    img: 'img/tur.jpg', credit: 'hero',
     kicker: { kk: 'Халық тарихы · Түріктер', ru: 'История народа · Турки' },
     title: { kk: 'Ахысқадан келгендер', ru: 'Люди из Ахыски' },
     lede: {
@@ -115,7 +115,10 @@
     ['alm', 'Карасайский район', 'karasay', { kk: 'Қарасай ауд.', ru: 'Карасайский р-н' }]],
   home: ['zha', 'alm', 'tur'],
   dist: { merke: ['zha', 'Меркенский район'] },
-  credits: {},
+  credits: {
+    hero: { title: { kk: 'Ахалцихедегі (Ахысқа) Рабати қамалы', ru: 'Крепость Рабати в Ахалцихе (Ахыске)' }, author: 'John Wagner', license: 'CC BY-SA 2.0',
+      page: 'https://commons.wikimedia.org/wiki/File:Georgia,_Akhaltsikhe,_Rabati_Castle_(30327080592).jpg' }
+  },
   sources: [
     { t: 'Бюро национальной статистики РК. Численность населения по отдельным этносам на начало 2026 г., табл. Т-18-08-Г', url: 'https://stat.gov.kz/' },
     { t: 'Meskhetian Turks — Wikipedia', url: 'https://en.wikipedia.org/wiki/Meskhetian_Turks' },

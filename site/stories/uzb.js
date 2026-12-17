@@ -4,7 +4,7 @@
 (window.KZ_STORIES = window.KZ_STORIES || {}).uzb = {
   id: 'uzb', geo: 'wide',
   hero: {
-    art: 'Oʻzbek\nЎзбек',
+    img: 'img/uzb.jpg', credit: 'hero',
     kicker: { kk: 'Халық тарихы · Өзбектер', ru: 'История народа · Узбеки' },
     title: { kk: 'Сырдың ежелгі қалалары', ru: 'Древние города Сырдарьи' },
     lede: {
@@ -127,7 +127,10 @@
     ['tur', 'Кентау г.а.', 'kentau', { kk: 'Кентау', ru: 'Кентау' }]],
   home: ['tur', 'shy'],
   dist: { sairam: ['tur', 'Сайрамский район'], sauran: ['tur', 'Район Сауран'] },
-  credits: {},
+  credits: {
+    hero: { title: { kk: 'Түркістандағы Қожа Ахмет Ясауи кесенесі', ru: 'Мавзолей Ходжи Ахмеда Ясави в Туркестане' }, author: 'Adam Harangozó', license: 'CC BY-SA 4.0',
+      page: 'https://commons.wikimedia.org/wiki/File:Mausoleum_of_Khoja_Ahmed_Yasawi_in_Turkistan_2.jpg' }
+  },
   sources: [
     { t: 'Бюро национальной статистики РК. Численность населения по отдельным этносам на начало 2026 г., табл. Т-18-08-Г', url: 'https://stat.gov.kz/' },
     { t: 'Uzbeks in Kazakhstan — Wikipedia', url: 'https://en.wikipedia.org/wiki/Uzbeks_in_Kazakhstan' },

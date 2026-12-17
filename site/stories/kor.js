@@ -4,7 +4,7 @@
 (window.KZ_STORIES = window.KZ_STORIES || {}).kor = {
   id: 'kor', geo: 'wide',
   hero: {
-    art: '고려사람',
+    img: 'img/kor.jpg', credit: 'hero',
     kicker: { kk: 'Халық тарихы · Корейлер', ru: 'История народа · Корейцы' },
     title: { kk: 'Ұштөбеге апарған пойыздар', ru: 'Поезда в Уштобе' },
     lede: {
@@ -122,7 +122,10 @@
     ['kyz', null, 'kyzylorda', { kk: 'Қызылорда обл.', ru: 'Кызылординская обл.' }]],
   home: ['ala', 'kar', 'zha', 'ast', 'zhe'],
   dist: { karatal: ['zhe', 'Каратальский район'] },
-  credits: {},
+  credits: {
+    hero: { title: { kk: 'Алматыдағы корей музыкалық комедия театры', ru: 'Корейский театр музыкальной комедии в Алматы' }, author: 'Югай Александр', license: 'CC BY-SA 4.0',
+      page: 'https://commons.wikimedia.org/wiki/File:2019_Корейский_театр.jpg' }
+  },
   sources: [
     { t: 'Бюро национальной статистики РК. Численность населения по отдельным этносам на начало 2026 г., табл. Т-18-08-Г', url: 'https://stat.gov.kz/' },
     { t: 'Koryo-saram — Wikipedia', url: 'https://en.wikipedia.org/wiki/Koryo-saram' },

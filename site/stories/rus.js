@@ -4,7 +4,7 @@
 (window.KZ_STORIES = window.KZ_STORIES || {}).rus = {
   id: 'rus', geo: 'wide',
   hero: {
-    art: 'Русские',
+    img: 'img/rus.jpg', credit: 'hero',
     kicker: { kk: 'Халық тарихы · Орыстар', ru: 'История народа · Русские' },
     title: { kk: 'Бекіністерден тың жерлерге', ru: 'От крепостей до целины' },
     lede: {
@@ -135,7 +135,10 @@
     ['pav', null, 'pavlodar', { kk: 'Павлодар обл.', ru: 'Павлодарская обл.' }]],
   home: ['ala', 'kar', 'ekz', 'kos', 'nkz', 'pav'],
   dist: { ridder: ['ekz', 'Риддер г.а.'] },
-  credits: {},
+  credits: {
+    hero: { title: { kk: 'Алматыдағы Вознесение соборы', ru: 'Вознесенский собор в Алматы' }, author: 'Alexey Komarov', license: 'CC BY 3.0',
+      page: 'https://commons.wikimedia.org/wiki/File:Ascension_Cathedral,_Almaty_-_panoramio_(1).jpg' }
+  },
   sources: [
     { t: 'Бюро национальной статистики РК. Численность населения по отдельным этносам на начало 2026 г., табл. Т-18-08-Г', url: 'https://stat.gov.kz/' },
     { t: 'Русские в Казахстане — Википедия', url: 'https://ru.wikipedia.org/wiki/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5_%D0%B2_%D0%9A%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D1%82%D0%B0%D0%BD%D0%B5' },

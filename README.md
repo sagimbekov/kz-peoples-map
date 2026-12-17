@@ -16,7 +16,7 @@ Pick a people that has a story (the eleven largest: Kazakhs, Russians, Uzbeks, U
 - To add a people, write `site/stories/<id>.js` like `stories/uyg.js` and add the id to `REG` at the top of `story.js`.
 - `site/stories/geo-wide.js`: outlines from Europe to the Pacific, for stories with `geo: 'wide'`; same source and method as geo-east.
 - `site/stories/geo-east.js`: country outlines for the story maps, Natural Earth 1:50m via world-atlas (public domain), clipped and simplified.
-- A story without a hero photo shows the people's name in large letters instead (`hero.art`).
+- A story without a hero photo (for now the Dungans) shows the people's name in large letters instead (`hero.art`).
 - Photos in `site/stories/img/` are from Wikimedia Commons; their authors and licences are listed at the end of each story.
 
 ## Data and borders

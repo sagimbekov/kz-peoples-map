@@ -4,7 +4,7 @@
 (window.KZ_STORIES = window.KZ_STORIES || {}).aze = {
   id: 'aze', geo: 'wide',
   hero: {
-    art: 'Azərbaycan',
+    img: 'img/aze.jpg', credit: 'hero',
     kicker: { kk: 'Халық тарихы · Әзербайжандар', ru: 'История народа · Азербайджанцы' },
     title: { kk: 'Кавказдан Қазақстанға', ru: 'С Кавказа в Казахстан' },
     lede: {
@@ -125,7 +125,10 @@
     ['zha', null, 'taraz', { kk: 'Жамбыл обл.', ru: 'Жамбылская обл.' }]],
   home: ['alm', 'shy', 'tur', 'ala', 'zha'],
   dist: { tulk: ['tur', 'Тюлькубасский район'] },
-  credits: {},
+  credits: {
+    hero: { title: { kk: 'Бакудегі Қыз мұнарасы', ru: 'Девичья башня в Баку' }, author: 'Diego Delso', license: 'CC BY-SA 4.0',
+      page: 'https://commons.wikimedia.org/wiki/File:Torre_de_la_Doncella,_Baku,_Azerbaiyán,_2016-09-26,_DD_212-214_HDR.jpg' }
+  },
   sources: [
     { t: 'Бюро национальной статистики РК. Численность населения по отдельным этносам на начало 2026 г., табл. Т-18-08-Г', url: 'https://stat.gov.kz/' },
     { t: 'Азербайджанцы в Казахстане — Википедия', url: 'https://ru.wikipedia.org/wiki/%D0%90%D0%B7%D0%B5%D1%80%D0%B1%D0%B0%D0%B9%D0%B4%D0%B6%D0%B0%D0%BD%D1%86%D1%8B_%D0%B2_%D0%9A%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D1%82%D0%B0%D0%BD%D0%B5' },

@@ -4,7 +4,7 @@
 (window.KZ_STORIES = window.KZ_STORIES || {}).ukr = {
   id: 'ukr', geo: 'wide',
   hero: {
-    art: 'Українці',
+    img: 'img/ukr.jpg', credit: 'hero',
     kicker: { kk: 'Халық тарихы · Украиндар', ru: 'История народа · Украинцы' },
     title: { kk: 'Сұр Сына', ru: 'Серый Клин' },
     lede: {
@@ -124,7 +124,10 @@
     ['nkz', null, 'petropavl', { kk: 'Солтүстік Қазақстан обл.', ru: 'Северо-Казахстанская обл.' }]],
   home: ['kos', 'kar', 'pav', 'akm', 'akt', 'nkz'],
   dist: { fed: ['kos', 'Федоровский район'] },
-  credits: {},
+  credits: {
+    hero: { title: { kk: 'Форт-Шевченко жоғарыдан', ru: 'Форт-Шевченко с высоты' }, author: 'w0zny', license: 'CC BY-SA 3.0',
+      page: 'https://commons.wikimedia.org/wiki/File:Fort-_Shevchenko_,_Kazakhstan_Bebop_Drone_2015-09-02T150038+0000_054676.jpg' }
+  },
   sources: [
     { t: 'Бюро национальной статистики РК. Численность населения по отдельным этносам на начало 2026 г., табл. Т-18-08-Г', url: 'https://stat.gov.kz/' },
     { t: 'Ukrainians in Kazakhstan — Wikipedia', url: 'https://en.wikipedia.org/wiki/Ukrainians_in_Kazakhstan' },

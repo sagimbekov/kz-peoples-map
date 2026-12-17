@@ -4,7 +4,7 @@
 (window.KZ_STORIES = window.KZ_STORIES || {}).tat = {
   id: 'tat', geo: 'wide',
   hero: {
-    art: 'Татарлар',
+    img: 'img/tat.jpg', credit: 'hero',
     kicker: { kk: 'Халық тарихы · Татарлар', ru: 'История народа · Татары' },
     title: { kk: 'Даланың саудагерлері мен ұстаздары', ru: 'Купцы и учителя степи' },
     lede: {
@@ -117,7 +117,10 @@
     ['kos', null, 'kostanay', { kk: 'Қостанай обл.', ru: 'Костанайская обл.' }],
     ['pav', null, 'pavlodar', { kk: 'Павлодар обл.', ru: 'Павлодарская обл.' }]],
   home: ['ala', 'kar', 'ast', 'kos', 'pav'],
-  credits: {},
+  credits: {
+    hero: { title: { kk: 'Семейдегі екі мұнаралы мешіт', ru: 'Двухминаретная мечеть в Семее' }, author: 'Alexey Zhadanov', license: 'Attribution',
+      page: 'https://commons.wikimedia.org/wiki/File:2-minaret_mosque_in_Semey.jpg' }
+  },
   sources: [
     { t: 'Бюро национальной статистики РК. Численность населения по отдельным этносам на начало 2026 г., табл. Т-18-08-Г', url: 'https://stat.gov.kz/' },
     { t: 'Татары в Казахстане — Википедия', url: 'https://ru.wikipedia.org/wiki/%D0%A2%D0%B0%D1%82%D0%B0%D1%80%D1%8B_%D0%B2_%D0%9A%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D1%82%D0%B0%D0%BD%D0%B5' },

@@ -4,7 +4,7 @@
 (window.KZ_STORIES = window.KZ_STORIES || {}).kaz = {
   id: 'kaz', geo: 'wide',
   hero: {
-    art: 'Qazaq\nҚазақ',
+    img: 'img/kaz.jpg', credit: 'hero',
     kicker: { kk: 'Халық тарихы · Қазақтар', ru: 'История народа · Казахи' },
     title: { kk: 'Ұлы даланың иелері', ru: 'Хозяева Великой степи' },
     lede: {
@@ -157,7 +157,10 @@
     ['zha', null, 'taraz', { kk: 'Жамбыл облысы', ru: 'Жамбылская обл.' }],
     ['akt', null, 'aktobe', { kk: 'Ақтөбе облысы', ru: 'Актюбинская обл.' }]],
   home: ['tur', 'ala', 'ast', 'alm', 'shy'],
-  credits: {},
+  credits: {
+    hero: { title: { kk: 'Шарын шатқалы', ru: 'Чарынский каньон' }, author: 'Bgag', license: 'CC0',
+      page: 'https://commons.wikimedia.org/wiki/File:Charyn_Canyon,_Kazakhstan_01.jpg' }
+  },
   sources: [
     { t: 'Бюро национальной статистики РК. Численность населения по отдельным этносам на начало 2026 г., табл. Т-18-08-Г', url: 'https://stat.gov.kz/' },
     { t: 'Kazakh Khanate — Wikipedia', url: 'https://en.wikipedia.org/wiki/Kazakh_Khanate' },
