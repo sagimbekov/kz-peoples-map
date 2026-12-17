@@ -27,3 +27,10 @@ Pick a people that has a story (the eleven largest: Kazakhs, Russians, Uzbeks, U
 - Kazakh names of districts (`site/names-kk.js`): OpenStreetMap `name:kk` where present, the rest translated by hand.
 - The counter for today and the years up to 2030 are an estimate at the pace of 2021–2026, not the Bureau's figures; the page marks them «≈».
 - Region outlines: `@highcharts/map-collection` (based on data from OpenStreetMap), loaded from jsDelivr under Highsoft's map-collection licence.
+
+## The page of one region: Zhetysu
+
+`site/zhetisu/` (https://sagimbekov.github.io/kz-peoples-map/zhetisu/) is a page of its own for Zhetysu oblast, made to be shown to the akimat: the Bureau's figures for the start of 2026 only, with no estimates of past years and no forecast. It has a dot map of the ten districts, a passport of the region and of each district, the full list of peoples and a «Sources and method» section, in Kazakh and Russian. The address keeps the view: `?lang=ru#panfilov`.
+
+- The passports as PDF (`site/zhetisu/pdf/`) and the link preview (`site/zhetisu/og.jpg`) are made by `node tools/zhetisu-pdf.js` (needs the `playwright` package). Run it again after the figures or the page change.
+- The page reads the same data files as the map (`data.js`, `details-2026.js`, `names-kk.js`, `districts-zhe.js`) and draws its own map without D3.

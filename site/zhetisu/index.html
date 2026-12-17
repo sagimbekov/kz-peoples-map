@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Жетісу облысы: бір шаңырақ астында</title>
+<meta name="description" content="Жетісу облысы халқының этностық құрамы аудандар бойынша: карта, әр ауданның паспорты және дереккөздер. 2026 жылдың басындағы ресми дерек.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="kk_KZ">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:site_name" content="Бір шаңырақ астында">
+<meta property="og:title" content="Жетісу облысы: бір шаңырақ астында">
+<meta property="og:description" content="Облыс халқының этностық құрамы аудандар бойынша. Карта, аудан паспорттары, ресми дерек (2026).">
+<meta property="og:url" content="https://sagimbekov.github.io/kz-peoples-map/zhetisu/">
+<meta property="og:image" content="https://sagimbekov.github.io/kz-peoples-map/zhetisu/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://sagimbekov.github.io/kz-peoples-map/zhetisu/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Montserrat:wght@500;700&display=swap">
+<style>
+/* The page of one region, Zhetysu, made to be shown to the region's akimat: the Bureau's figures for the start of 2026 only,
+   no estimates and no forecast. One column on a phone, map beside the passport on a wide screen. The passport («sheet») is the
+   same element on screen and on paper: the print rules below turn it light and give each sheet its own A4 page. */
+:root {
+  --bg0: #06303f; --bg1: #031a24; --bg2: #010b11;
+  --ink: #eaf4f7; --ink-2: #8fb0bb; --gold: #ffc93c;
+  --line: rgba(160, 215, 230, .26); --line-strong: rgba(190, 230, 242, .62);
+  --glass: rgba(5, 30, 41, .8);
+  --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Montserrat", "Golos Text", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; color: var(--ink); font: 15px/1.45 var(--font-body); -webkit-font-smoothing: antialiased;
+  background: radial-gradient(120% 60% at 50% 0%, var(--bg0) 0%, var(--bg1) 46%, var(--bg2) 100%) var(--bg2);
+  background-attachment: fixed;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+.top { display: flex; align-items: center; gap: 12px; padding: 14px 0; font-size: 13px; color: var(--ink-2); }
+.top a { text-decoration: none; }
+.top a:hover { color: var(--ink); }
+.top .sp { flex: 1; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang button { background: none; border: 0; padding: 5px 12px; color: var(--ink-2); }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg2); font-weight: 600; }
+
+.hero { padding: 26px 0 8px; }
+.hero .kicker { font: 700 12px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.hero h1 { font: 700 clamp(30px, 6vw, 56px)/1.05 var(--font-display); margin: 12px 0 10px; letter-spacing: -.01em; }
+.hero p { max-width: 640px; margin: 0; color: var(--ink-2); font-size: 16px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 22px 0 6px; }
+.stats div b { display: block; font: 700 clamp(24px, 4.4vw, 38px)/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+.stats div span { color: var(--ink-2); font-size: 13px; }
+.asof { color: var(--ink-2); font-size: 13px; margin-top: 10px; }
+.asof a { text-underline-offset: 3px; }
+
+h2 { font: 700 20px/1.2 var(--font-display); margin: 0 0 12px; }
+section { padding: 26px 0; }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 20px 12px; margin: 0 -20px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; display: inline-flex; align-items: center; gap: 7px; background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; white-space: nowrap; }
+.chip i { width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--c)); }
+.chip[aria-pressed="true"] { border-color: rgb(var(--c, 234, 244, 247)); background: rgba(var(--c, 234, 244, 247), .16); }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.mapbox { background: rgba(1, 11, 17, .45); border: 1px solid var(--line); border-radius: 16px; padding: 10px; }
+#map { display: block; width: 100%; height: auto; touch-action: manipulation; }
+#map .d { fill: var(--gold); fill-opacity: 0; stroke: var(--line-strong); stroke-width: 1.2; stroke-linejoin: round; cursor: pointer; transition: fill-opacity .25s; }
+#map .d:hover { fill-opacity: .07; }
+#map .d.on { fill-opacity: .13; stroke: var(--gold); stroke-width: 2; }
+#map .dot { opacity: .9; transition: opacity .3s; pointer-events: none; }
+#map[data-sel] .dot { opacity: .06; }
+#map .lbl { font: 500 13px var(--font-body); fill: var(--ink); stroke: var(--bg2); stroke-width: 3.5; paint-order: stroke; stroke-linejoin: round; text-anchor: middle; pointer-events: none; }
+.legend { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--ink-2); font-size: 12.5px; padding: 6px 6px 2px; }
+
+.dlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 14px; }
+.dbtn { text-align: left; background: var(--glass); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.dbtn:hover { border-color: var(--line-strong); }
+.dbtn[aria-pressed="true"] { border-color: var(--gold); }
+.dbtn b { display: block; font-weight: 600; }
+.dbtn span { color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.mix { display: flex; height: 5px; border-radius: 3px; overflow: hidden; margin-top: 7px; }
+.mix i { background: rgb(var(--c)); }
+
+/* The passport */
+.sheet { background: var(--glass); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 14px; }
+.sheet + .sheet { margin-top: 16px; }
+.sheet .sk { font: 700 11px/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.sheet h3 { font: 700 24px/1.15 var(--font-display); margin: 8px 0 2px; }
+.sheet .sreg { color: var(--ink-2); font-size: 13px; }
+.sheet .shead { display: flex; gap: 14px; align-items: flex-start; }
+.sheet .shead > div { flex: 1; min-width: 0; }
+.sheet .loc { width: 118px; flex: none; }
+.sheet .loc path { fill: none; stroke: var(--line-strong); stroke-width: 6; stroke-linejoin: round; }
+.sheet .loc path.on { fill: var(--gold); stroke: var(--gold); }
+.sheet .big { display: flex; gap: 26px; margin: 14px 0 12px; flex-wrap: wrap; }
+.sheet .big b { display: block; font: 700 26px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+.sheet .big span { font-size: 12.5px; color: var(--ink-2); }
+.sheet table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.sheet th { text-align: left; font-weight: 500; font-size: 12px; color: var(--ink-2); padding: 4px 0; border-bottom: 1px solid var(--line); }
+.sheet td { padding: 4px 0; border-bottom: 1px solid rgba(160, 215, 230, .1); vertical-align: middle; }
+.sheet th.n, .sheet td.n { text-align: right; padding-left: 12px; white-space: nowrap; }
+.sheet td.nm { white-space: nowrap; padding-right: 10px; }
+.sheet td.nm i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--c)); margin-right: 7px; }
+.sheet td.bar { width: 34%; }
+.sheet td.bar i { display: block; height: 7px; border-radius: 4px; background: rgb(var(--c)); min-width: 1px; }
+.sheet .rest { font-size: 13px; color: var(--ink-2); margin: 12px 0 0; }
+.sheet .rest b { color: var(--ink); font-weight: 500; }
+.sheet .sfoot { font-size: 11.5px; color: var(--ink-2); margin-top: 12px; line-height: 1.4; }
+.sheet .cols { display: block; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; background: var(--gold); color: #1b1400; border: 0; border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: 14px; }
+.btn.ghost { background: none; color: var(--ink); border: 1px solid var(--line-strong); font-weight: 500; }
+
+.all { columns: 3 220px; column-gap: 28px; font-size: 14px; font-variant-numeric: tabular-nums; margin: 0; padding: 0; list-style: none; }
+.all li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid rgba(160, 215, 230, .1); break-inside: avoid; }
+.all li span:last-child { color: var(--ink-2); }
+.stories { display: flex; flex-wrap: wrap; gap: 8px; }
+.stories a { text-decoration: none; border: 1px solid rgba(var(--c), .6); background: rgba(var(--c), .1); border-radius: 999px; padding: 7px 14px; font-size: 14px; }
+.stories a:hover { background: rgba(var(--c), .22); }
+.method { max-width: 760px; color: var(--ink-2); padding-left: 20px; margin: 0; }
+.method li { margin-bottom: 9px; }
+.method b { color: var(--ink); font-weight: 500; }
+.method a { text-underline-offset: 3px; }
+footer { padding: 26px 0 50px; color: var(--ink-2); font-size: 13px; border-top: 1px solid var(--line); margin-top: 20px; }
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: 1fr; }
+  .wrap { padding: 0 14px; }
+  .chips { padding: 4px 14px 12px; margin: 0 -14px; }
+  .mapbox { padding: 4px; border-radius: 12px; }
+  #map .lbl { font-size: 17px; }
+  .dlist { grid-template-columns: 1fr 1fr; }
+  .sheet .loc { width: 84px; }
+  .sheet h3 { font-size: 21px; }
+}
+
+/* Paper: only the sheets, light, one per A4 page. Used by the Print button and by tools/zhetisu-pdf.js. */
+@page { size: A4; margin: 14mm; }
+@media print {
+  :root { --ink: #111; --ink-2: #555; --gold: #a86f00; --line: #cfd6da; --line-strong: #7f8b91; --glass: #fff; color-scheme: light; }
+  body { background: #fff; font-size: 12pt; }
+  .wrap { max-width: none; padding: 0; }
+  body > .wrap > *:not(main), main > *:not(#mapsec), #mapsec > *:not(.grid), .grid > *:not(#passport), .acts { display: none !important; }
+  section { padding: 0; }
+  .grid { display: block; }
+  .sheet { border: 0; border-radius: 0; padding: 0; break-after: page; break-inside: avoid; }
+  .sheet:last-child { break-after: auto; }
+  .sheet + .sheet { margin-top: 0; }
+  .sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet h3 { font-size: 26pt; }
+  .sheet .loc { width: 44mm; }
+  .sheet .loc path.on { fill: #e0a100; stroke: #a86f00; }
+  .sheet table { font-size: 11.5pt; }
+  .sheet td { padding: 5px 0; border-bottom-color: #e4e8ea; }
+  .sheet td.nm i, .sheet td.bar i { outline: 1px solid rgba(0, 0, 0, .35); outline-offset: -1px; }
+  .sheet .sfoot { font-size: 9pt; margin-top: 18px; }
+  .sheet.region .cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10mm; }
+  .sheet.region table { font-size: 10pt; }
+  .sheet.region td { padding: 3px 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="../" id="tHome"></a>
+    <span class="sp"></span>
+    <div class="lang" role="group" aria-label="Тіл / Язык">
+      <button type="button" data-lang="kk">Қазақша</button><button type="button" data-lang="ru">Русский</button>
+    </div>
+  </div>
+  <header class="hero">
+    <div class="kicker" id="tKicker"></div>
+    <h1 id="tTitle"></h1>
+    <p id="tLead"></p>
+    <div class="stats" id="stats"></div>
+    <div class="asof" id="tAsof"></div>
+  </header>
+  <main>
+    <section id="mapsec">
+      <div class="chips" id="chips"></div>
+      <div class="grid">
+        <div>
+          <div class="mapbox">
+            <svg id="map" role="img"></svg>
+            <div class="legend"><span id="tDot"></span><span id="tTap"></span></div>
+          </div>
+          <div class="dlist" id="dlist"></div>
+        </div>
+        <div id="passport"></div>
+      </div>
+    </section>
+    <section>
+      <h2 id="tAllH"></h2>
+      <ul class="all" id="all"></ul>
+    </section>
+    <section>
+      <h2 id="tStoriesH"></h2>
+      <div class="stories" id="stories"></div>
+    </section>
+    <section id="sources">
+      <h2 id="tSrcH"></h2>
+      <ol class="method" id="method"></ol>
+    </section>
+  </main>
+  <footer id="foot"></footer>
+</div>
+
+<script src="../data.js"></script>
+<script src="../details-2026.js"></script>
+<script src="../names-kk.js"></script>
+<script src="../districts-zhe.js"></script>
+<script>
+(function () {
+  'use strict';
+  var REG = 'zhe';
+  var GROUPS = window.KZ_DATA.groups, MORE = window.KZ_2026_MORE;
+  var ROWS = MORE.districts[REG], FULL = MORE.full[REG], GEO = window.KZ_DISTRICT_GEO[REG], DKK = window.KZ_DISTRICT_KK[REG];
+  var SRC = 'https://stat.gov.kz/api/iblock/element/348012/file/ru/';
+  var URL0 = 'sagimbekov.github.io/kz-peoples-map/zhetisu';
+  var UNIT = 100; // people per dot
+  // Short ids of the districts: the page's address and the names of the PDF files.
+  var SLUG = { 'Талдыкорган г.а.': 'taldykorgan', 'Текели г.а.': 'tekeli', 'Аксуский район': 'aksu', 'Алакольский район': 'alakol',
+    'Ескельдинский район': 'eskeldi', 'Кербулакский район': 'kerbulak', 'Коксуский район': 'koksu', 'Каратальский район': 'karatal',
+    'Панфиловский район': 'panfilov', 'Саркандский район': 'sarkan' };
+  // Colours and Kazakh names of the peoples: the same as on the country's map (../index.html).
+  var COL = { kaz: [79, 195, 220], rus: [236, 241, 245], uzb: [61, 220, 132], ukr: [255, 217, 59], uyg: [74, 163, 255], ger: [255, 154, 60],
+    tat: [179, 136, 255], aze: [255, 95, 210], kor: [255, 179, 199], tur: [182, 242, 58], dun: [217, 160, 102], bel: [143, 184, 255],
+    taj: [25, 181, 165], kur: [244, 165, 138], pol: [201, 139, 176], kyr: [160, 232, 175], che: [125, 140, 255], oth: [150, 172, 182] };
+  var GKK = { kaz: 'Қазақтар', rus: 'Орыстар', uzb: 'Өзбектер', ukr: 'Украиндар', uyg: 'Ұйғырлар', ger: 'Немістер', tat: 'Татарлар',
+    aze: 'Әзербайжандар', kor: 'Корейлер', tur: 'Түріктер', dun: 'Дүнгендер', bel: 'Беларустар', taj: 'Тәжіктер', kur: 'Күрдтер',
+    pol: 'Поляктар', kyr: 'Қырғыздар', che: 'Шешендер', oth: 'Басқа этностар' };
+  var EKK = { 'Казахи': 'Қазақтар', 'Русские': 'Орыстар', 'Узбеки': 'Өзбектер', 'Украинцы': 'Украиндар', 'Уйгуры': 'Ұйғырлар', 'Немцы': 'Немістер',
+    'Татары': 'Татарлар', 'Азербайджанцы': 'Әзербайжандар', 'Корейцы': 'Корейлер', 'Турки': 'Түріктер', 'Дунгане': 'Дүнгендер',
+    'Белорусы': 'Беларустар', 'Таджики': 'Тәжіктер', 'Курды': 'Күрдтер', 'Поляки': 'Поляктар', 'Кыргызы': 'Қырғыздар', 'Чеченцы': 'Шешендер',
+    'Каракалпаки': 'Қарақалпақтар', 'Башкиры': 'Башқұрттар', 'Ингуши': 'Ингуштар', 'Молдаване': 'Молдавандар', 'Армяне': 'Армяндар',
+    'Греки': 'Гректер', 'Мордва': 'Мордвалар', 'Чуваши': 'Чуваштар', 'Удмурты': 'Удмурттар', 'Грузины': 'Грузиндер', 'Болгары': 'Болгарлар',
+    'Литовцы': 'Литвалықтар', 'Лезгины': 'Лезгиндер', 'Марийцы': 'Марилер', 'Цыгане': 'Сығандар', 'Евреи': 'Еврейлер', 'Китайцы': 'Қытайлар',
+    'Туркмены': 'Түрікмендер', 'Балкарцы': 'Балқарлар', 'Осетины': 'Осетиндер', 'Карачаевцы': 'Қарашайлар', 'Аварцы': 'Аварлар',
+    'Афганцы': 'Ауғандар', 'Латышы': 'Латыштар', 'Эстонцы': 'Эстондар', 'Даргинцы': 'Даргиндер', 'Кумыки': 'Құмықтар', 'Румыны': 'Румындар',
+    'Коми-пермяки': 'Коми-пермяктар', 'Народы Индии и Пакистана': 'Үндістан мен Пәкістан халықтары', 'Калмыки': 'Қалмақтар', 'Арабы': 'Арабтар',
+    'Гагаузы': 'Гагауздар', 'Караимы': 'Қарайымдар', 'Буряты': 'Буряттар', 'Ногайцы': 'Ноғайлар', 'Венгры': 'Венгрлер',
+    'Американцы': 'Америкалықтар', 'Чехи': 'Чехтер', 'Финны': 'Финдер', 'Табасараны': 'Табасарандар', 'Татары крымские': 'Қырым татарлары',
+    'Алтайцы': 'Алтайлықтар', 'Удины': 'Удиндер', 'Кабардинцы': 'Кабардиндер', 'Лакцы': 'Лактар', 'Персы': 'Парсылар',
+    'Итальянцы': 'Итальяндықтар', 'Саха(Якуты)': 'Сахалар (якуттар)', 'Хакасы': 'Хакастар', 'Ассирийцы': 'Ассириялықтар',
+    'Монголы': 'Моңғолдар', 'Коми': 'Комилер', 'Другие национальности': 'Басқа ұлт өкілдері', 'Не указавшие': 'Ұлтын көрсетпегендер' };
+  var STORIES = ['kaz', 'rus', 'uyg', 'kor', 'tat', 'ger', 'ukr', 'aze', 'uzb', 'dun', 'tur'];
+
+  // The Kazakh text is translated by hand: a native reader should check it.
+  var T = {
+    kk: {
+      home: '← Бүкіл Қазақстан картасы', kicker: 'Бір шаңырақ астында', title: 'Жетісу облысы',
+      doc: 'Жетісу облысы: бір шаңырақ астында',
+      lead: 'Облыс халқының этностық құрамы аудандар бойынша. Тек ресми статистика: бағалау да, болжам да жоқ.',
+      sPop: 'тұрғын', sEth: 'этнос өкілдері', sDis: 'аудан мен қала әкімшілігі',
+      asof: '2026 жылдың басындағы дерек. Дереккөз: <a href="' + SRC + '">ҚР Ұлттық статистика бюросы</a>. <a href="#sources">Әдістеме</a>',
+      all: 'Барлығы', dot: 'Бір нүкте = ' + UNIT + ' адам', tap: 'Паспортын көру үшін ауданды басыңыз',
+      regName: 'Жетісу облысы', regKind: 'Облыс паспорты', disKind: 'Аудан паспорты', subtitle: 'Халықтың этностық құрамы',
+      pop: 'тұрғын', share: 'облыс халқындағы үлесі', center: 'облыс орталығы — Талдықорған',
+      eth: 'Этнос', n: 'Адам', pc: 'Үлесі', dname: 'Аудан, қала', top: 'ең көп саны',
+      rest: 'Облыстағы өзге этностар', none: 'көрсетпегендер',
+      foot: 'Дерек: ҚР Ұлттық статистика бюросы, Т-18-08-Г кестесі, 2026 жылдың басы. «Басқа этностар» жолына қалған барлық этностар мен ұлтын көрсетпегендер кіреді.',
+      pdf: 'PDF жүктеу', pdfAll: 'Барлық паспорт бір файлда', print: 'Басып шығару', toReg: 'Облыс паспорты',
+      allH: 'Облыста тұратын барлық этностар', storiesH: 'Этностар тарихы', srcH: 'Дереккөздер мен әдістеме',
+      method: [
+        '<b>Сандар.</b> ҚР Стратегиялық жоспарлау және реформалар агенттігі Ұлттық статистика бюросының «Қазақстан Республикасы халқының жекелеген этностар бойынша саны, 2026 жылдың басына» жинағы, Т-18-08-Г кестесі (<a href="' + SRC + '">stat.gov.kz, 2026 жылғы 27 сәуірдегі файл</a>). Сандар өзгеріссіз берілген.',
+        '<b>Бағалау мен болжам жоқ.</b> Бұл бетте тек Бюро жариялаған сандар бар. Өткен жылдарға есептеу де, алдағы жылдарға болжам да жасалмаған.',
+        '<b>Аудандар.</b> Бюро кестесіндегі аудандар мен қала әкімшіліктері. Аудан деңгейінде он жеті этнос жеке көрсетілген, «Басқа этностар» жолына қалғандары мен ұлтын көрсетпегендер кіреді. Облыс бойынша кестеде аталған барлық этнос берілген.',
+        '<b>Нүктелер.</b> Бір нүкте ' + UNIT + ' адамды білдіреді және аудан шегінде кездейсоқ орналасады. Нүкте нақты мекенжайды немесе елді мекенді көрсетпейді. Ауданда саны ' + UNIT / 2 + ' адамнан аз этнос картада нүктесіз қалады, бірақ кестеде бар.',
+        '<b>Шекаралар.</b> Аудан шекаралары: © OpenStreetMap қатысушылары, ODbL лицензиясы, жеңілдетілген. Бұл ресми кадастрлық шекара емес.',
+        '<b>Атаулар.</b> Этностар мен аудандардың қазақша атауларының бір бөлігі қолмен аударылған. Қате байқасаңыз, хабарлаңыз.',
+        '<b>Ашық код.</b> Бет коды мен деректері ашық: <a href="https://github.com/sagimbekov/kz-peoples-map">github.com/sagimbekov/kz-peoples-map</a>.'
+      ],
+      footer: 'Тәуелсіз жоба, мемлекеттік органның ресми басылымы емес. Дерек: ҚР Ұлттық статистика бюросы.'
+    },
+    ru: {
+      home: '← Карта всего Казахстана', kicker: 'Бір шаңырақ астында · Под одним шаныраком', title: 'Область Жетісу',
+      doc: 'Область Жетісу: под одним шаныраком',
+      lead: 'Этнический состав населения области по районам. Только официальная статистика: без оценок и прогнозов.',
+      sPop: 'жителей', sEth: 'этносов представлено', sDis: 'районов и городских администраций',
+      asof: 'Данные на начало 2026 года. Источник: <a href="' + SRC + '">Бюро национальной статистики РК</a>. <a href="#sources">Методика</a>',
+      all: 'Все', dot: 'Одна точка = ' + UNIT + ' человек', tap: 'Нажмите на район, чтобы открыть его паспорт',
+      regName: 'Область Жетісу', regKind: 'Паспорт области', disKind: 'Паспорт района', subtitle: 'Этнический состав населения',
+      pop: 'жителей', share: 'доля в населении области', center: 'областной центр — Талдыкорган',
+      eth: 'Этнос', n: 'Человек', pc: 'Доля', dname: 'Район, город', top: 'самый многочисленный',
+      rest: 'Другие этносы области', none: 'не указавшие',
+      foot: 'Данные: Бюро национальной статистики РК, таблица Т-18-08-Г, начало 2026 года. В строку «Другие этносы» входят все остальные этносы и не указавшие национальность.',
+      pdf: 'Скачать PDF', pdfAll: 'Все паспорта одним файлом', print: 'Печать', toReg: 'Паспорт области',
+      allH: 'Все этносы, живущие в области', storiesH: 'Истории народов', srcH: 'Источники и методика',
+      method: [
+        '<b>Цифры.</b> Бюро национальной статистики Агентства по стратегическому планированию и реформам РК, «Численность населения Республики Казахстан по отдельным этносам на начало 2026 года», таблица Т-18-08-Г (<a href="' + SRC + '">stat.gov.kz, файл от 27 апреля 2026 года</a>). Цифры приведены без изменений.',
+        '<b>Без оценок и прогнозов.</b> На этой странице только опубликованные Бюро цифры. Пересчётов на прошлые годы и прогнозов на будущие здесь нет.',
+        '<b>Районы.</b> Районы и городские администрации из таблицы Бюро. По районам отдельно показаны семнадцать этносов, в строку «Другие этносы» входят остальные и не указавшие национальность. По области приведены все этносы, названные в таблице.',
+        '<b>Точки.</b> Одна точка обозначает ' + UNIT + ' человек и ставится в случайном месте внутри района. Точка не показывает адрес или населённый пункт. Этнос, которого в районе меньше ' + UNIT / 2 + ' человек, остаётся на карте без точки, но есть в таблице.',
+        '<b>Границы.</b> Границы районов: © участники OpenStreetMap, лицензия ODbL, упрощены. Это не официальные кадастровые границы.',
+        '<b>Названия.</b> Часть казахских названий этносов и районов переведена вручную. Если заметите ошибку, сообщите.',
+        '<b>Открытый код.</b> Код и данные страницы открыты: <a href="https://github.com/sagimbekov/kz-peoples-map">github.com/sagimbekov/kz-peoples-map</a>.'
+      ],
+      footer: 'Независимый проект, не является официальным изданием государственного органа. Данные: Бюро национальной статистики РК.'
+    }
+  };
+
+  var q = new URLSearchParams(location.search);
+  var lang = q.get('lang') === 'ru' ? 'ru' : q.get('lang') === 'kk' ? 'kk' : (function () { try { return localStorage.getItem('kzmap-lang') === 'ru' ? 'ru' : 'kk'; } catch (e) { return 'kk'; } })();
+  var PRINT = q.get('print'); // tools/zhetisu-pdf.js: a district's id, «region» or «all»
+  var sel = null, selG = null; // the chosen district (index into ROWS) and people (index into GROUPS)
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function num(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0'); }
+  function pct(a, b) {
+    if (!a) return '0';
+    var p = a / b * 100, s = p >= 10 ? p.toFixed(1) : p >= 0.1 ? p.toFixed(2) : '< 0,1';
+    return s.replace('.', ',');
+  }
+  function gname(g) { return lang === 'kk' ? GKK[GROUPS[g].id] : (GROUPS[g].id === 'oth' ? 'Другие этносы' : GROUPS[g].ru); }
+  function ename(ru) { return lang === 'kk' ? (EKK[ru] || ru) : ru; }
+  function dname(ru) {
+    if (lang === 'kk') return DKK[ru] || ru;
+    return ru.replace(/^(.+) г\.а\.$/, 'Городская администрация $1').replace('Городская администрация Талдыкорган', 'Талдыкорган, городская администрация').replace('Городская администрация Текели', 'Текели, городская администрация');
+  }
+  function dshort(ru) { return (lang === 'kk' ? DKK[ru] || ru : ru).replace(/ (ауданы|қ\.ә\.|район|г\.а\.)$/, '').replace(/ский$/, 'ский'); }
+  function col(g) { return COL[GROUPS[g].id].join(','); }
+
+  /* Map: plain equirectangular projection squeezed by the cosine of the middle latitude; at this size it is as good as any. */
+  var W = 1000, H, PATHS = [], CENT = [], DOTS = [];
+  (function project() {
+    var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    GEO.forEach(function (d) { d.polys.forEach(function (p) { p[0].forEach(function (c) {
+      if (c[0] < x0) x0 = c[0]; if (c[0] > x1) x1 = c[0]; if (c[1] < y0) y0 = c[1]; if (c[1] > y1) y1 = c[1];
+    }); }); });
+    var k = Math.cos((y0 + y1) / 2 * Math.PI / 180), pad = 14, s = (W - 2 * pad) / ((x1 - x0) * k);
+    H = Math.round((y1 - y0) * s + 2 * pad);
+    function pt(c) { return [pad + (c[0] - x0) * k * s, pad + (y1 - c[1]) * s]; }
+    // Seeded, so the dots stand where they stood on the last visit and in the PDF.
+    var seed = 20260101;
+    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    function inside(x, y, ring) {
+      var c = false;
+      for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        var a = ring[i], b = ring[j];
+        if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+      }
+      return c;
+    }
+    ROWS.forEach(function (row, di) {
+      var g = GEO.filter(function (x) { return x.ru === row[0]; })[0];
+      if (!g) throw new Error('no border for ' + row[0]);
+      var polys = g.polys.map(function (p) { return p.map(function (r) { return r.map(pt); }); });
+      PATHS[di] = polys.map(function (p) { return p.map(function (r) {
+        return 'M' + r.map(function (c) { return c[0].toFixed(1) + ' ' + c[1].toFixed(1); }).join('L') + 'Z';
+      }).join(''); }).join('');
+      // Label point: the centroid of the largest polygon.
+      var best = 0, bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9;
+      polys.forEach(function (p) {
+        var r = p[0], a = 0, cx = 0, cy = 0;
+        for (var i = 0, j = r.length - 1; i < r.length; j = i++) {
+          var f = r[j][0] * r[i][1] - r[i][0] * r[j][1];
+          a += f; cx += (r[j][0] + r[i][0]) * f; cy += (r[j][1] + r[i][1]) * f;
+        }
+        if (Math.abs(a) > best) { best = Math.abs(a); CENT[di] = [cx / (3 * a), cy / (3 * a)]; }
+        r.forEach(function (c) { if (c[0] < bx0) bx0 = c[0]; if (c[0] > bx1) bx1 = c[0]; if (c[1] < by0) by0 = c[1]; if (c[1] > by1) by1 = c[1]; });
+      });
+      function spot() {
+        for (var t = 0; t < 4000; t++) {
+          var x = bx0 + rnd() * (bx1 - bx0), y = by0 + rnd() * (by1 - by0);
+          for (var i = 0; i < polys.length; i++) {
+            if (!inside(x, y, polys[i][0])) continue;
+            var hole = false;
+            for (var h = 1; h < polys[i].length; h++) if (inside(x, y, polys[i][h])) hole = true;
+            if (!hole) return [x, y];
+          }
+        }
+        return CENT[di];
+      }
+      for (var gi = 0; gi < GROUPS.length; gi++) {
+        var n = Math.round(row[gi + 2] / UNIT);
+        for (var i = 0; i < n; i++) { var p = spot(); DOTS.push([p[0], p[1], gi, rnd()]); }
+      }
+    });
+    DOTS.sort(function (a, b) { return a[3] - b[3]; }); // mixed, so no people is drawn on top of the others
+  })();
+
+  function drawMap() {
+    var svg = $('map'), s = '';
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('aria-label', T[lang].regName);
+    s += '<g>' + DOTS.map(function (d) {
+      return '<circle class="dot g' + d[2] + '" cx="' + d[0].toFixed(1) + '" cy="' + d[1].toFixed(1) + '" r="2.1" fill="rgb(' + col(d[2]) + ')"/>';
+    }).join('') + '</g>';
+    s += PATHS.map(function (p, i) { return '<path class="d" data-d="' + i + '" d="' + p + '"><title>' + esc(dname(ROWS[i][0])) + '</title></path>'; }).join('');
+    s += ROWS.map(function (r, i) {
+      var city = /г\.а\.$/.test(r[0]), dy = r[0] === 'Талдыкорган г.а.' ? -16 : r[0] === 'Текели г.а.' ? 22 : 0, dx = r[0] === 'Текели г.а.' ? 26 : 0;
+      return '<text class="lbl" x="' + (CENT[i][0] + dx).toFixed(0) + '" y="' + (CENT[i][1] + dy + (city ? 0 : 4)).toFixed(0) + '">' + esc(dshort(r[0])) + '</text>';
+    }).join('');
+    svg.innerHTML = s + '<style id="selcss"></style>';
+    markMap();
+  }
+  function markMap() {
+    var svg = $('map');
+    if (selG === null) svg.removeAttribute('data-sel'); else svg.setAttribute('data-sel', selG);
+    $('selcss').textContent = selG === null ? '' : '#map[data-sel] .dot.g' + selG + '{opacity:1}';
+    Array.prototype.forEach.call(svg.querySelectorAll('.d'), function (p) { p.classList.toggle('on', +p.getAttribute('data-d') === sel); });
+  }
+
+  function locator(di) {
+    return '<svg class="loc" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + PATHS.map(function (p, i) {
+      return '<path' + (i === di ? ' class="on"' : '') + ' d="' + p + '"/>';
+    }).join('') + '</svg>';
+  }
+  function rowsHTML(vals, total) { // vals: one figure per group, in the order of GROUPS
+    var order = vals.map(function (v, g) { return g; }).sort(function (a, b) {
+      return (GROUPS[a].id === 'oth') - (GROUPS[b].id === 'oth') || vals[b] - vals[a];
+    });
+    var max = vals[order[0]];
+    return order.map(function (g) {
+      return '<tr style="--c:' + col(g) + '"><td class="nm"><i></i>' + esc(gname(g)) + '</td><td class="bar"><i style="width:' + (vals[g] / max * 100).toFixed(1) + '%"></i></td>' +
+        '<td class="n">' + num(vals[g]) + '</td><td class="n">' + pct(vals[g], total) + '\u00a0%</td></tr>';
+    }).join('');
+  }
+  var REGV = (function () { // the region by the eighteen groups: the sum of its districts
+    var v = GROUPS.map(function () { return 0; });
+    ROWS.forEach(function (r) { for (var g = 0; g < v.length; g++) v[g] += r[g + 2]; });
+    return v;
+  })();
+  var REGPOP = ROWS.reduce(function (s, r) { return s + r[1]; }, 0);
+  var NAMED = MORE.names.length - 2; // the last two rows of the table are «not stated» and «other nationalities»
+  var ETHN = FULL.slice(0, NAMED).filter(function (v) { return v > 0; }).length;
+
+  function sheet(di) {
+    var t = T[lang], thead = '<tr><th colspan="2">' + t.eth + '</th><th class="n">' + t.n + '</th><th class="n">' + t.pc + '</th></tr>';
+    var foot = '<div class="sfoot">' + t.foot + ' ' + URL0 + '</div>';
+    if (di === null) {
+      var named17 = {}; GROUPS.forEach(function (g) { named17[g.ru] = 1; }); named17['Кыргызы'] = 1;
+      var rest = MORE.names.map(function (n, i) { return [n, FULL[i]]; }).slice(0, NAMED)
+        .filter(function (x) { return !named17[x[0]] && x[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; })
+        .map(function (x) { return esc(ename(x[0]).toLowerCase()) + '\u00a0<b>' + num(x[1]) + '</b>'; }).join(', ');
+      var dl = ROWS.map(function (r, i) { return i; }).sort(function (a, b) { return ROWS[b][1] - ROWS[a][1]; }).map(function (i) {
+        return '<tr><td>' + esc(dname(ROWS[i][0])) + '</td><td class="n">' + num(ROWS[i][1]) + '</td><td class="n">' + pct(ROWS[i][1], REGPOP) + '\u00a0%</td></tr>';
+      }).join('');
+      return '<article class="sheet region"><div class="shead"><div><div class="sk">' + t.regKind + '</div><h3>' + t.regName + '</h3><div class="sreg">' + t.subtitle + ' · ' + t.center + '</div></div>' + locator(-1) + '</div>' +
+        '<div class="big"><div><b>' + num(REGPOP) + '</b><span>' + t.pop + '</span></div><div><b>' + ETHN + '</b><span>' + t.sEth + '</span></div><div><b>' + ROWS.length + '</b><span>' + t.sDis + '</span></div></div>' +
+        '<div class="cols"><table>' + thead + rowsHTML(REGV, REGPOP) + '</table>' +
+        '<div><table class="dt"><tr><th>' + t.dname + '</th><th class="n">' + t.n + '</th><th class="n">' + t.pc + '</th></tr>' + dl + '</table>' +
+        '<p class="rest">' + t.rest + ': ' + rest + '.</p></div></div>' + foot + actions(null) + '</article>';
+    }
+    var r = ROWS[di];
+    return '<article class="sheet"><div class="shead"><div><div class="sk">' + t.disKind + '</div><h3>' + esc(dname(r[0])) + '</h3><div class="sreg">' + t.regName + ' · ' + t.subtitle + '</div></div>' + locator(di) + '</div>' +
+      '<div class="big"><div><b>' + num(r[1]) + '</b><span>' + t.pop + '</span></div><div><b>' + pct(r[1], REGPOP) + '\u00a0%</b><span>' + t.share + '</span></div></div>' +
+      '<table>' + thead + rowsHTML(r.slice(2), r[1]) + '</table>' + foot + actions(di) + '</article>';
+  }
+  function actions(di) {
+    var t = T[lang], id = di === null ? 'region' : SLUG[ROWS[di][0]];
+    return '<div class="acts"><a class="btn" href="pdf/zhetisu-' + id + '-' + lang + '.pdf" download>' + t.pdf + '</a>' +
+      '<a class="btn ghost" href="pdf/zhetisu-all-' + lang + '.pdf" download>' + t.pdfAll + '</a>' +
+      '<button type="button" class="btn ghost" data-act="print">' + t.print + '</button>' +
+      (di === null ? '' : '<button type="button" class="btn ghost" data-act="region">' + t.toReg + '</button>') + '</div>';
+  }
+
+  function drawPassport() {
+    var box = $('passport');
+    if (PRINT === 'all') box.innerHTML = sheet(null) + ROWS.map(function (r, i) { return sheet(i); }).join('');
+    else box.innerHTML = sheet(sel);
+  }
+  function drawLists() {
+    var t = T[lang];
+    $('chips').innerHTML = '<button type="button" class="chip" data-g="" aria-pressed="' + (selG === null) + '">' + t.all + '</button>' +
+      GROUPS.map(function (g, i) {
+        return '<button type="button" class="chip" data-g="' + i + '" style="--c:' + col(i) + '" aria-pressed="' + (selG === i) + '"><i></i>' + esc(gname(i)) + '</button>';
+      }).join('');
+    $('dlist').innerHTML = ROWS.map(function (r, i) {
+      var mix = r.slice(2).map(function (v, g) { return '<i style="--c:' + col(g) + ';width:' + (v / r[1] * 100).toFixed(2) + '%"></i>'; }).join('');
+      return '<button type="button" class="dbtn" data-d="' + i + '" aria-pressed="' + (sel === i) + '"><b>' + esc(dname(r[0])) + '</b><span>' + num(r[1]) + ' ' + t.pop + '</span><div class="mix">' + mix + '</div></button>';
+    }).join('');
+  }
+  function drawStatic() {
+    var t = T[lang];
+    document.documentElement.lang = lang;
+    document.title = t.doc;
+    $('tHome').textContent = t.home; $('tHome').href = '../' + (lang === 'ru' ? '?lang=ru' : '');
+    $('tKicker').textContent = t.kicker; $('tTitle').textContent = t.title; $('tLead').textContent = t.lead;
+    $('stats').innerHTML = '<div><b>' + num(REGPOP) + '</b><span>' + t.sPop + '</span></div><div><b>' + ETHN + '</b><span>' + t.sEth + '</span></div><div><b>' + ROWS.length + '</b><span>' + t.sDis + '</span></div>';
+    $('tAsof').innerHTML = t.asof; $('tDot').textContent = t.dot; $('tTap').textContent = t.tap;
+    $('tAllH').textContent = t.allH; $('tStoriesH').textContent = t.storiesH; $('tSrcH').textContent = t.srcH;
+    $('all').innerHTML = MORE.names.map(function (n, i) { return [n, FULL[i], i]; }).filter(function (x) { return x[1] > 0; })
+      .sort(function (a, b) { return (a[2] >= NAMED) - (b[2] >= NAMED) || b[1] - a[1]; })
+      .map(function (x) { return '<li><span>' + esc(ename(x[0])) + '</span><span>' + num(x[1]) + '</span></li>'; }).join('');
+    $('stories').innerHTML = STORIES.map(function (id) {
+      var g = GROUPS.map(function (x) { return x.id; }).indexOf(id);
+      return '<a href="../' + (lang === 'ru' ? '?lang=ru' : '') + '#story-' + id + '" style="--c:' + col(g) + '">' + esc(gname(g)) + '</a>';
+    }).join('');
+    $('method').innerHTML = t.method.map(function (m) { return '<li>' + m + '</li>'; }).join('');
+    $('foot').textContent = t.footer;
+    Array.prototype.forEach.call(document.querySelectorAll('.lang button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang); });
+  }
+  function drawAll() { drawStatic(); drawLists(); drawMap(); drawPassport(); }
+
+  // The address keeps the district and the language, so a link opens the same view: …/zhetisu/?lang=ru#panfilov
+  function writeURL() {
+    var u = location.pathname + (lang === 'ru' ? '?lang=ru' : '') + (sel === null ? '' : '#' + SLUG[ROWS[sel][0]]);
+    try { history.replaceState(null, '', u); } catch (e) { /* file:// */ }
+  }
+  function readHash() {
+    var h = location.hash.slice(1), found = null;
+    ROWS.forEach(function (r, i) { if (SLUG[r[0]] === h) found = i; });
+    return found;
+  }
+  function pick(di, scroll) {
+    sel = di; markMap(); drawLists(); drawPassport(); writeURL();
+    if (scroll && window.matchMedia('(max-width: 900px)').matches) $('passport').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  $('map').addEventListener('click', function (e) {
+    var p = e.target.closest ? e.target.closest('.d') : null;
+    if (p) pick(+p.getAttribute('data-d') === sel ? null : +p.getAttribute('data-d'), true);
+  });
+  $('dlist').addEventListener('click', function (e) {
+    var b = e.target.closest('.dbtn');
+    if (b) pick(+b.getAttribute('data-d') === sel ? null : +b.getAttribute('data-d'), true);
+  });
+  $('chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    var g = b.getAttribute('data-g');
+    selG = g === '' || +g === selG ? null : +g;
+    markMap(); drawLists();
+  });
+  $('passport').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    if (b.getAttribute('data-act') === 'print') window.print(); else pick(null, false);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.lang button'), function (b) {
+    b.addEventListener('click', function () {
+      lang = b.getAttribute('data-lang');
+      try { localStorage.setItem('kzmap-lang', lang); } catch (e) { /* private mode */ }
+      drawAll(); writeURL();
+    });
+  });
+  window.addEventListener('hashchange', function () { if (location.hash !== '#sources') { sel = readHash(); markMap(); drawLists(); drawPassport(); } });
+
+  sel = readHash();
+  if (PRINT && PRINT !== 'all' && PRINT !== 'region') ROWS.forEach(function (r, i) { if (SLUG[r[0]] === PRINT) sel = i; });
+  if (PRINT === 'region') sel = null;
+  drawAll();
+})();
+</script>
+</body>
+</html>
