@@ -10,13 +10,13 @@ Everything in `site/` is the page. A push to `main` that touches `site/` runs `.
 
 ## Stories of peoples
 
-Pick a people that has a story (the eleven largest: Kazakhs, Russians, Uzbeks, Ukrainians, Uyghurs, Germans, Tatars, Azerbaijanis, Koreans, Turks, Dungans) and its card gets a button that opens a long page over the map: how the people came to Kazakhstan, with a map that changes as you scroll, a chart of the censuses, dates, photos and sources. The address `#story-uyg` opens it directly.
+Pick a people that has a story (all seventeen peoples on the main list, from Kazakhs to Chechens) and its card gets a button that opens a long page over the map: how the people came to Kazakhstan, with a map that changes as you scroll, a chart of the censuses, dates, photos and sources. The address `#story-uyg` opens it directly. Six smaller peoples (Karakalpaks, Bashkirs, Ingush, Moldovans, Armenians, Greeks) have stories too: the button sits in their row of the «Others» list (`EXTRA_STORY` in index.html); their stories show figures by region only.
 
 - `site/story.js` and `site/story.css` draw any story; `site/stories/<id>.js` holds one story's text in Kazakh and Russian, its map steps and its sources.
 - To add a people, write `site/stories/<id>.js` like `stories/uyg.js` and add the id to `REG` at the top of `story.js`.
 - `site/stories/geo-wide.js`: outlines from Europe to the Pacific, for stories with `geo: 'wide'`; same source and method as geo-east.
 - `site/stories/geo-east.js`: country outlines for the story maps, Natural Earth 1:50m via world-atlas (public domain), clipped and simplified.
-- A story without a hero photo (for now the Dungans) shows the people's name in large letters instead (`hero.art`).
+- A story without a hero photo shows the people's name in large letters instead (`hero.art`).
 - Photos in `site/stories/img/` are from Wikimedia Commons; their authors and licences are listed at the end of each story.
 
 ## Data and borders
