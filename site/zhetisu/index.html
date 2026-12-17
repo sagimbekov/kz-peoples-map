@@ -119,6 +119,11 @@ section { padding: 26px 0; }
 .btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; background: var(--gold); color: #1b1400; border: 0; border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: 14px; }
 .btn.ghost { background: none; color: var(--ink); border: 1px solid var(--line-strong); font-weight: 500; }
 
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.fact { background: var(--glass); border: 1px solid var(--line); border-top: 3px solid rgb(var(--c)); border-radius: 14px; padding: 16px 18px; }
+.fact b { display: block; font: 700 34px/1.1 var(--font-display); color: rgb(var(--c)); font-variant-numeric: tabular-nums; }
+.fact h3 { font: 600 15px/1.3 var(--font-body); margin: 8px 0 4px; }
+.fact p { margin: 0; color: var(--ink-2); font-size: 14px; }
 .all { columns: 3 220px; column-gap: 28px; font-size: 14px; font-variant-numeric: tabular-nums; margin: 0; padding: 0; list-style: none; }
 .all li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid rgba(160, 215, 230, .1); break-inside: avoid; }
 .all li span:last-child { color: var(--ink-2); }
@@ -198,6 +203,10 @@ footer { padding: 26px 0 50px; color: var(--ink-2); font-size: 13px; border-top:
         <div id="passport"></div>
       </div>
     </section>
+    <section id="factsec">
+      <h2 id="tFactsH"></h2>
+      <div class="facts" id="facts"></div>
+    </section>
     <section>
       <h2 id="tAllH"></h2>
       <ul class="all" id="all"></ul>
@@ -269,12 +278,14 @@ footer { padding: 26px 0 50px; color: var(--ink-2); font-size: 13px; border-top:
       rest: 'Облыстағы өзге этностар', none: 'көрсетпегендер',
       foot: 'Дерек: ҚР Ұлттық статистика бюросы, Т-18-08-Г кестесі, 2026 жылдың басы. «Басқа этностар» жолына қалған барлық этностар мен ұлтын көрсетпегендер кіреді.',
       pdf: 'PDF жүктеу', pdfAll: 'Барлық паспорт бір файлда', print: 'Басып шығару', toReg: 'Облыс паспорты',
+      factsH: 'Жетісу несімен ерекше',
       allH: 'Облыста тұратын барлық этностар', storiesH: 'Этностар тарихы', srcH: 'Дереккөздер мен әдістеме',
       method: [
         '<b>Сандар.</b> ҚР Стратегиялық жоспарлау және реформалар агенттігі Ұлттық статистика бюросының «Қазақстан Республикасы халқының жекелеген этностар бойынша саны, 2026 жылдың басына» жинағы, Т-18-08-Г кестесі (<a href="' + SRC + '">stat.gov.kz, 2026 жылғы 27 сәуірдегі файл</a>). Сандар өзгеріссіз берілген.',
         '<b>Бағалау мен болжам жоқ.</b> Бұл бетте тек Бюро жариялаған сандар бар. Өткен жылдарға есептеу де, алдағы жылдарға болжам да жасалмаған.',
         '<b>Аудандар.</b> Бюро кестесіндегі аудандар мен қала әкімшіліктері. Аудан деңгейінде он жеті этнос жеке көрсетілген, «Басқа этностар» жолына қалғандары мен ұлтын көрсетпегендер кіреді. Облыс бойынша кестеде аталған барлық этнос берілген.',
         '<b>Нүктелер.</b> Бір нүкте ' + UNIT + ' адамды білдіреді және аудан шегінде кездейсоқ орналасады. Нүкте нақты мекенжайды немесе елді мекенді көрсетпейді. Ауданда саны ' + UNIT / 2 + ' адамнан аз этнос картада нүктесіз қалады, бірақ кестеде бар.',
+        '<b>Салыстырулар.</b> «Жетісу несімен ерекше» бөліміндегі орындар мен үлестер сол кестеден есептелген: еліміздің 20 өңірі мен олардың барлық аудандары, қалалары салыстырылған.',
         '<b>Шекаралар.</b> Аудан шекаралары: © OpenStreetMap қатысушылары, ODbL лицензиясы, жеңілдетілген. Бұл ресми кадастрлық шекара емес.',
         '<b>Атаулар.</b> Этностар мен аудандардың қазақша атауларының бір бөлігі қолмен аударылған. Қате байқасаңыз, хабарлаңыз.',
       ],
@@ -293,12 +304,14 @@ footer { padding: 26px 0 50px; color: var(--ink-2); font-size: 13px; border-top:
       rest: 'Другие этносы области', none: 'не указавшие',
       foot: 'Данные: Бюро национальной статистики РК, таблица Т-18-08-Г, начало 2026 года. В строку «Другие этносы» входят все остальные этносы и не указавшие национальность.',
       pdf: 'Скачать PDF', pdfAll: 'Все паспорта одним файлом', print: 'Печать', toReg: 'Паспорт области',
+      factsH: 'Чем выделяется Жетісу',
       allH: 'Все этносы, живущие в области', storiesH: 'Истории народов', srcH: 'Источники и методика',
       method: [
         '<b>Цифры.</b> Бюро национальной статистики Агентства по стратегическому планированию и реформам РК, «Численность населения Республики Казахстан по отдельным этносам на начало 2026 года», таблица Т-18-08-Г (<a href="' + SRC + '">stat.gov.kz, файл от 27 апреля 2026 года</a>). Цифры приведены без изменений.',
         '<b>Без оценок и прогнозов.</b> На этой странице только опубликованные Бюро цифры. Пересчётов на прошлые годы и прогнозов на будущие здесь нет.',
         '<b>Районы.</b> Районы и городские администрации из таблицы Бюро. По районам отдельно показаны семнадцать этносов, в строку «Другие этносы» входят остальные и не указавшие национальность. По области приведены все этносы, названные в таблице.',
         '<b>Точки.</b> Одна точка обозначает ' + UNIT + ' человек и ставится в случайном месте внутри района. Точка не показывает адрес или населённый пункт. Этнос, которого в районе меньше ' + UNIT / 2 + ' человек, остаётся на карте без точки, но есть в таблице.',
+        '<b>Сравнения.</b> Места и доли в разделе «Чем выделяется Жетісу» посчитаны по той же таблице: сравниваются все 20 регионов страны и все их районы и города.',
         '<b>Границы.</b> Границы районов: © участники OpenStreetMap, лицензия ODbL, упрощены. Это не официальные кадастровые границы.',
         '<b>Названия.</b> Часть казахских названий этносов и районов переведена вручную. Если заметите ошибку, сообщите.',
       ],
@@ -499,7 +512,57 @@ footer { padding: 26px 0 50px; color: var(--ink-2); font-size: 13px; border-top:
     $('foot').textContent = t.footer;
     Array.prototype.forEach.call(document.querySelectorAll('.lang button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang); });
   }
-  function drawAll() { drawStatic(); drawLists(); drawMap(); drawPassport(); }
+  /* Facts: what sets the region apart, worked out from the Bureau's table for all twenty regions and their districts.
+     Each fact names a place in a ranking, so it is shown only while the figures still put the region in that place. */
+  var FACTS = (function () {
+    var regs = Object.keys(MORE.full), NI = {}, out = [];
+    MORE.names.forEach(function (n, i) { NI[n] = i; });
+    function rpop(r) { return MORE.full[r].reduce(function (a, v) { return a + v; }, 0); }
+    function nat(i) { return regs.reduce(function (a, r) { return a + MORE.full[r][i]; }, 0); }
+    function regRank(i) { // the region's place among regions by the people's share of the population
+      var mine = FULL[i] / rpop(REG);
+      return 1 + regs.filter(function (r) { return MORE.full[r][i] / rpop(r) > mine; }).length;
+    }
+    function disRank(row, g) { // a district's place among all districts and cities of the country by the share of group g
+      var mine = row[g + 2] / row[1], n = 1;
+      regs.forEach(function (r) { MORE.districts[r].forEach(function (d) { if (d[g + 2] / d[1] > mine) n++; }); });
+      return n;
+    }
+    function gi(id) { return GROUPS.map(function (x) { return x.id; }).indexOf(id); }
+    function row(name) { return ROWS.filter(function (r) { return r[0] === name; })[0]; }
+    var natAll = regs.reduce(function (a, r) { return a + rpop(r); }, 0);
+    var uy = NI['Уйгуры'], uyShare = FULL[uy] / nat(uy), pan = row('Панфиловский район'), kar = row('Каратальский район');
+    var ch = NI['Чеченцы'], kl = NI['Калмыки'];
+    if (Math.round(1 / uyShare) === 7) out.push({ c: 'uyg', big: pct(FULL[uy], nat(uy)) + '\u00a0%',
+      kk: ['Әрбір жетінші ұйғыр', 'Қазақстандағы әрбір жетінші ұйғыр Жетісуда тұрады: ' + num(FULL[uy]) + ' адам. Ал облыстың ел халқындағы үлесі небәрі ' + pct(REGPOP, natAll) + '\u00a0%.'],
+      ru: ['Каждый седьмой уйгур страны', 'В Жетісу живёт каждый седьмой уйгур Казахстана: ' + num(FULL[uy]) + ' человек. При этом на область приходится всего ' + pct(REGPOP, natAll) + '\u00a0% населения страны.'] });
+    if (disRank(pan, gi('uyg')) === 2) out.push({ c: 'uyg', big: pct(pan[gi('uyg') + 2], pan[1]) + '\u00a0%',
+      kk: ['Панфилов ауданы', 'Ауданның әрбір үшінші тұрғынына жуығы ұйғыр: ' + num(pan[gi('uyg') + 2]) + ' адам. Ұйғырлар үлесі бойынша бұл ел аудандары арасында екінші орын.'],
+      ru: ['Панфиловский район', 'Почти каждый третий житель района уйгур: ' + num(pan[gi('uyg') + 2]) + ' человек. По доле уйгуров это второе место среди всех районов страны.'] });
+    if (disRank(kar, gi('kor')) === 1) out.push({ c: 'kor', big: '№\u00a01',
+      kk: ['Қаратал ауданы және корейлер', 'Корейлердің үлесі Қазақстанның барлық аудандары мен қалалары арасында ең жоғары: ' + pct(kar[gi('kor') + 2], kar[1]) + '\u00a0%, ' + num(kar[gi('kor') + 2]) + ' адам.'],
+      ru: ['Каратальский район и корейцы', 'Самая высокая доля корейцев среди всех районов и городов Казахстана: ' + pct(kar[gi('kor') + 2], kar[1]) + '\u00a0% (' + num(kar[gi('kor') + 2]) + '\u00a0чел.).'] });
+    if (regRank(ch) === 1 && regRank(kl) === 1) out.push({ c: 'che', big: '№\u00a01',
+      kk: ['Шешендер мен қалмақтар', 'Шешендердің халықтағы үлесі ел өңірлері арасында ең жоғары: ' + num(FULL[ch]) + ' адам, ' + pct(FULL[ch], REGPOP) + '\u00a0%. Қалмақтар бойынша да солай: ' + num(FULL[kl]) + ' адам.'],
+      ru: ['Чеченцы и калмыки', 'Доля чеченцев в населении здесь самая высокая среди регионов страны: ' + num(FULL[ch]) + ' человек, ' + pct(FULL[ch], REGPOP) + '\u00a0%. То же у калмыков: их ' + num(FULL[kl]) + '.'] });
+    var ones = MORE.names.slice(0, NAMED).filter(function (n, i) { return FULL[i] === 1; }).sort().join(',');
+    if (ones === 'Ассирийцы,Венгры' && FULL[NI['Финны']] === 2) out.push({ c: 'oth', big: '1',
+      kk: ['Жалғыз өкіл', 'Статистика бойынша облыста бір венгр мен бір ассириялық тұрады. Финдер екеу.'],
+      ru: ['Единственный представитель', 'По данным статистики, в области живут один венгр и один ассириец. Финнов двое.'] });
+    var byKaz = ROWS.slice().sort(function (a, b) { return a[2] / a[1] - b[2] / b[1]; }), lo = byKaz[0], hi = byKaz[byKaz.length - 1];
+    if (lo[0] === 'Текели г.а.' && hi[0] === 'Аксуский район') out.push({ c: 'kaz', big: pct(lo[2], lo[1]) + ' / ' + pct(hi[2], hi[1]) + '\u00a0%',
+      kk: ['Текелі мен Ақсу', 'Құрамы ең алуан жер — Текелі: қазақтар ' + pct(lo[2], lo[1]) + '\u00a0%, орыстар ' + pct(lo[3], lo[1]) + '\u00a0%. Ең біртектісі — Ақсу ауданы: қазақтар ' + pct(hi[2], hi[1]) + '\u00a0%.'],
+      ru: ['Текели и Аксу', 'Самый разнообразный состав в Текели: казахов ' + pct(lo[2], lo[1]) + '\u00a0%, русских ' + pct(lo[3], lo[1]) + '\u00a0%. Самый однородный в Аксуском районе: казахов ' + pct(hi[2], hi[1]) + '\u00a0%.'] });
+    return out;
+  })();
+  function drawFacts() {
+    $('tFactsH').textContent = T[lang].factsH;
+    $('factsec').hidden = !FACTS.length;
+    $('facts').innerHTML = FACTS.map(function (f) {
+      return '<div class="fact" style="--c:' + COL[f.c].join(',') + '"><b>' + f.big + '</b><h3>' + f[lang][0] + '</h3><p>' + f[lang][1] + '</p></div>';
+    }).join('');
+  }
+  function drawAll() { drawFacts(); drawStatic(); drawLists(); drawMap(); drawPassport(); }
 
   // The address keeps the district and the language, so a link opens the same view: …/zhetisu/?lang=ru#panfilov
   function writeURL() {
